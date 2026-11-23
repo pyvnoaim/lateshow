@@ -13,6 +13,8 @@ const schemas = {
     BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
   }),
   db: z.object({ DATABASE_PATH: z.string().min(1).default("data/lateshow.db") }),
+  // Trakt import: the Client ID of a Trakt API app (https://trakt.tv/oauth/applications), reads public profiles only
+  trakt: z.object({ TRAKT_CLIENT_ID: z.string().min(1, "TRAKT_CLIENT_ID missing: the Trakt import needs it") }),
   // Sign-in emails through Resend. Only needed in production (dev prints codes in the terminal).
   mail: z.object({
     RESEND_API_KEY: z.string().min(1, "RESEND_API_KEY missing: sign-in emails need it in production"),

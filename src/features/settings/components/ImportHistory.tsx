@@ -3,10 +3,11 @@
 import { strFromU8, unzipSync } from "fflate";
 import { Upload } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
+import { fieldInputStyles, fieldStyles } from "@/components/ui/field";
 import type { BatchResult, Candidate, Saved, Unsure } from "@/lib/library/importActions";
-import { importBatch, importPick, importSkip, startImport } from "@/lib/library/importActions";
+import { importBatch, importPick, importSkip, startImport, traktRows } from "@/lib/library/importActions";
 import { readExport, type ImportRow, type ImportSource } from "@/lib/library/importing";
 import { CountUp, ImportProgress } from "./ImportProgress";
 
@@ -74,6 +75,8 @@ export function ImportHistory({ waiting = [], children }: { waiting?: Open[]; ch
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
   const [incoming, setIncoming] = useState(false);
+  const [trakt, setTrakt] = useState("");
+  const [reading, setReading] = useState(false);
 
   const running = useRef(false);
   const view = useRef<HTMLDivElement>(null);
@@ -97,6 +100,19 @@ export function ImportHistory({ waiting = [], children }: { waiting?: Open[]; ch
       return;
     }
     await run(rows, skipped, source);
+  }
+
+  // Trakt: the server reads the public profile, its rows then go through the import like a file's
+  async function fromTrakt(e: FormEvent) {
+    e.preventDefault();
+    if (!trakt.trim() || reading) return;
+    setError("");
+    setReading(true);
+    const read = await traktRows(trakt).catch(() => ({ error: "Trakt couldn't be read. Try again in a bit." }));
+    setReading(false);
+    if ("error" in read) return setError(read.error);
+    if (!read.rows.length) return setError("Nothing watched or listed on that Trakt profile yet.");
+    await run(read.rows, read.skipped, "Trakt");
   }
 
   async function run(rows: ImportRow[], skipped: number, source: ImportSource) {
@@ -349,6 +365,21 @@ export function ImportHistory({ waiting = [], children }: { waiting?: Open[]; ch
         </label>
         <span className="text-small text-muted">Letterboxd ZIP, IMDb or Netflix CSV, or drop it here</span>
       </div>
+      <form onSubmit={(e) => void fromTrakt(e)} className={`${fieldStyles()} w-full max-w-sm`}>
+        <input
+          value={trakt}
+          onChange={(e) => setTrakt(e.target.value)}
+          placeholder="Trakt username"
+          aria-label="Trakt username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          className={fieldInputStyles}
+        />
+        <button type="submit" disabled={!trakt.trim() || reading} className={buttonStyles("glass", "xs")}>
+          {reading ? "Reading…" : "Import"}
+        </button>
+      </form>
       {incoming && !error && <p className="text-small text-muted">Getting your history from the extension…</p>}
       {error && (
         <p role="alert" className="text-small text-danger">

@@ -163,6 +163,10 @@ export default function PrivacyPage() {
           browser never does, so they don&apos;t see who you are.
         </p>
         <p>
+          <strong>Trakt</strong> (Trakt, Inc., USA) is asked only when you import from it: our server reads the public
+          profile whose username you typed. Trakt sees our server, not you.
+        </p>
+        <p>
           <strong>YouTube</strong> plays trailers. Nothing loads until you press Trailer. Then the video comes from
           youtube-nocookie.com (Google Ireland Ltd.), which sees your IP address.
         </p>

@@ -228,7 +228,11 @@ lists (/l/<id>, see Todo), update bar after a deploy (`UpdateBar`: build id from
       crxVersion) whether a version is there, not Firefox's updates.json.
       Listing text isn't uploaded by CI: change STORE.md and paste it in the dashboard (fields lock while a version is
       in review: ⋮ › Cancel review, edit, Submit). 0.7.7 published Unlisted 2026-11-18 (CI uploads, Google publishes once it passes).
-- [ ] Later: genre/mood row, imports from TMDB account and Trakt (both have ids).
+- [ ] Trakt import (built 2026-11-23, not live yet): set up a Trakt API app (https://trakt.tv/oauth/applications,
+      redirect urn:ietf:wg:oauth:2.0:oob), `TRAKT_CLIENT_ID` in .env.local + Portainer, try a real public profile,
+      screenshot Settings › Import desktop + phone, then push. Username field in Settings › Import, `lib/trakt.ts`
+      reads the public profile (watched, ratings, watchlist), `readTrakt` makes rows, IMDb ids match. Public only.
+- [ ] Later: genre/mood row, import from a TMDB account.
 - [ ] Watch together, named "Plus one" (2026-11-17, Watch2Gether is taken). Pill "+2 · In sync", room "Plus one · KQTZ",
       "Bring a plus one". Decided 2026-11-17: "Open on Netflix" links straight to the episode (Netflix id from JustWatch
       or remembered matches, else the show and the extension names the episode) · the room maker picks who can pause

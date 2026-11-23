@@ -14,6 +14,7 @@ import {
   readNetflixWatchlist,
   readPrimeHistory,
   readPrimeWatchlist,
+  readTrakt,
   watchDay,
   watchMonths,
 } from "./importing";
@@ -790,5 +791,44 @@ describe("a sync's real times and rewatches", () => {
     ]);
     expect(rows[0].episodes!.map((x) => x.date)).toEqual(["2026-11-01", "2026-11-25"]);
     expect(rows[0].episodes![1].at).toBe(t("2026-11-25T18:00:00Z"));
+  });
+});
+
+describe("readTrakt", () => {
+  const show = { title: "Severance", year: 2022, ids: { trakt: 1, imdb: "tt11280740" } };
+  const movie = { title: "Heat", year: 1995, ids: { trakt: 2, imdb: null } };
+  const { rows, skipped } = readTrakt({
+    movies: [{ last_watched_at: "2024-03-01T20:00:00.000Z", movie }],
+    shows: [
+      {
+        last_watched_at: "2025-02-01T21:00:00.000Z",
+        show,
+        seasons: [{ number: 1, episodes: [{ number: 5, last_watched_at: "2025-02-01T21:00:00.000Z" }] }],
+      },
+      { show: { title: "Empty", ids: { trakt: 3 } }, seasons: [] },
+    ],
+    ratings: [{ rating: 9, type: "show", show }],
+    watchlist: [
+      { listed_at: "2025-01-01T12:00:00.000Z", type: "movie", movie: { title: "Dune", year: 2021, ids: { trakt: 4 } } },
+      { type: "episode" },
+    ],
+  });
+
+  it("brings films, shows with their episodes, ratings and the watchlist", () => {
+    expect(rows).toEqual([
+      { title: "Heat", year: 1995, type: "movie", list: "watched", date: "2024-03-01", score: undefined },
+      {
+        title: "Severance",
+        year: 2022,
+        imdbId: "tt11280740",
+        type: "tv",
+        list: "watched",
+        date: "2025-02-01",
+        score: 9,
+        episodes: [{ season: 1, episode: 5, name: "S1E5", date: "2025-02-01" }],
+      },
+      { title: "Dune", year: 2021, type: "movie", list: "watchlist", date: "2025-01-01" },
+    ]);
+    expect(skipped).toBe(1);
   });
 });

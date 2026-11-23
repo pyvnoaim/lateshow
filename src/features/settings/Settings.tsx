@@ -137,14 +137,14 @@ export async function Settings() {
                   name="Prime Video"
                   where="The Lateshow extension, on your Prime Video watch history"
                   meta="Or the Watch History Exporter's CSV, dropped here"
-                />{" "}
-                or{" "}
+                />
+                ,{" "}
                 <Source
                   name="Crunchyroll"
                   where="The Lateshow extension, on crunchyroll.com/history"
                   meta="No file needed, it reads your history there"
-                />
-                .
+                />{" "}
+                or <Source name="Trakt" where="Your Trakt username, below" meta="Its profile needs to be public" />.
               </>
             }
           >

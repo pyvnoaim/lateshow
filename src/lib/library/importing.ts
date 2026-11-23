@@ -29,7 +29,7 @@ export type ImportRow = {
 };
 
 /** Where an import came from: shown with it in Settings, so it can be removed as a whole */
-export type ImportSource = "Prime Video" | "Letterboxd" | "IMDb" | "Netflix" | "Crunchyroll";
+export type ImportSource = "Prime Video" | "Letterboxd" | "IMDb" | "Netflix" | "Crunchyroll" | "Trakt";
 
 /**
  * One watched episode as a site names it. `episode`: its number when the site gives one. `airDate` (Crunchyroll):
@@ -755,6 +755,73 @@ export function readPrimeHistory(
     ),
   );
   return readPrime(recs);
+}
+
+type TraktIds = { trakt: number; imdb?: string | null };
+type TraktTitle = { title: string; year?: number | null; ids: TraktIds };
+/** What lib/trakt.ts reads from a public Trakt profile (Trakt's API answers, only the fields used) */
+export type TraktLibrary = {
+  movies: { last_watched_at?: string | null; movie: TraktTitle }[];
+  shows: {
+    last_watched_at?: string | null;
+    show: TraktTitle;
+    seasons?: { number: number; episodes: { number: number; last_watched_at?: string | null }[] }[];
+  }[];
+  ratings: { rating: number; type: string; movie?: TraktTitle; show?: TraktTitle }[];
+  watchlist: { listed_at?: string | null; type: string; movie?: TraktTitle; show?: TraktTitle }[];
+};
+
+/**
+ * A Trakt profile into rows: watched films, watched shows with every episode you watched (Trakt's numbers, placed by
+ * number: the name "S1E5" is only there because a row needs one), ratings (Trakt's 1 to 10) on what you watched, and
+ * the watchlist. IMDb ids match exactly, the rest by title and year. `skipped`: watchlist seasons and episodes.
+ * ponytail: Trakt's episode numbers are TVDB's, anime TMDB splits differently misses some. Absolute numbers if it bites.
+ */
+export function readTrakt(lib: TraktLibrary): { rows: ImportRow[]; skipped: number } {
+  const scores = new Map(lib.ratings.map((r) => [`${r.type}|${(r.movie ?? r.show)?.ids.trakt}`, r.rating]));
+  const at = (s: string | null | undefined) => watchDay(s ? Date.parse(s) : undefined);
+  const base = (t: TraktTitle, type: "movie" | "tv") => ({
+    title: t.title,
+    ...(t.year && { year: t.year }),
+    ...(t.ids.imdb && /^tt\d{5,10}$/.test(t.ids.imdb) && { imdbId: t.ids.imdb }),
+    type,
+  });
+  const rows: ImportRow[] = [];
+  for (const m of lib.movies)
+    rows.push({
+      ...base(m.movie, "movie"),
+      list: "watched",
+      date: at(m.last_watched_at),
+      score: scores.get(`movie|${m.movie.ids.trakt}`),
+    });
+  for (const s of lib.shows) {
+    const episodes = (s.seasons ?? []).flatMap((season) =>
+      season.episodes.map((e) => ({
+        season: season.number,
+        episode: e.number,
+        name: `S${season.number}E${e.number}`,
+        date: at(e.last_watched_at),
+      })),
+    );
+    if (!episodes.length) continue;
+    rows.push({
+      ...base(s.show, "tv"),
+      list: "watched",
+      date: at(s.last_watched_at),
+      score: scores.get(`show|${s.show.ids.trakt}`),
+      episodes,
+    });
+  }
+  let skipped = 0;
+  for (const w of lib.watchlist) {
+    const t = w.type === "movie" ? w.movie : w.type === "show" ? w.show : undefined;
+    if (!t) {
+      skipped++;
+      continue;
+    }
+    rows.push({ ...base(t, w.type === "movie" ? "movie" : "tv"), list: "watchlist", date: at(w.listed_at) });
+  }
+  return { rows, skipped };
 }
 
 // brackets don't count: Netflix "The Freelancer (No. 145)" is TMDB "The Freelancer"

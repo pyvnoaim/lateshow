@@ -218,7 +218,14 @@ export function addRewatches(
   return ids;
 }
 
-const SOURCES = ["Prime Video", "Letterboxd", "IMDb", "Netflix", "Crunchyroll"] as const satisfies ImportSource[];
+const SOURCES = [
+  "Prime Video",
+  "Letterboxd",
+  "IMDb",
+  "Netflix",
+  "Crunchyroll",
+  "Trakt",
+] as const satisfies ImportSource[];
 
 /** Starts an import run: everything it adds carries this id, so Settings can remove it again as a whole. */
 export async function startImportFor(userId: string, source: ImportSource): Promise<string> {

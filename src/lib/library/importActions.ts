@@ -6,7 +6,8 @@ import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db/client";
 import { importBatch as imports, rating, rewatch, watched, watchlist } from "@/lib/db/schema";
-import type { ImportRow, ImportSource } from "./importing";
+import { getTraktLibrary, TraktError } from "@/lib/trakt";
+import { readTrakt, type ImportRow, type ImportSource } from "./importing";
 import { keepOpen, openKey, ownBatch, rememberSkip, runBatch, save, startImportFor } from "./importRun";
 import { pick, remember, row, type BatchResult, type Match } from "./matching";
 
@@ -21,6 +22,29 @@ async function requireUserId() {
 /** Starts an import run: everything it adds carries this id, so Settings can remove it again as a whole. */
 export async function startImport(source: ImportSource): Promise<string> {
   return startImportFor(await requireUserId(), source);
+}
+
+/**
+ * Reads a public Trakt profile into rows (the username or the profile's link). They go through the import like a
+ * file's. An error comes back as text, a thrown one wouldn't reach the browser in production.
+ */
+export async function traktRows(raw: string): Promise<{ rows: ImportRow[]; skipped: number } | { error: string }> {
+  await requireUserId();
+  const user = z
+    .string()
+    .regex(/^[\w.-]{1,60}$/)
+    .safeParse(
+      raw
+        .trim()
+        .replace(/^.*\/users\//, "")
+        .split(/[/?#]/)[0],
+    );
+  if (!user.success) return { error: "That isn't a Trakt username." };
+  try {
+    return readTrakt(await getTraktLibrary(user.data));
+  } catch (e) {
+    return { error: e instanceof TraktError ? e.message : "Trakt couldn't be read. Try again in a bit." };
+  }
 }
 
 /** One batch of rows from an export: matched ones are saved, unclear ones come back with candidates. */

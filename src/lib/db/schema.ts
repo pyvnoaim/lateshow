@@ -106,7 +106,7 @@ export const importBatch = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    /** "Prime Video", "Letterboxd", "IMDb", "Netflix" */
+    /** "Prime Video", "Letterboxd", "IMDb", "Netflix", "Crunchyroll", "Trakt" */
     source: text("source").notNull(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
     /** the unclear titles still waiting for your pick (matching's Unsure[]), so leaving the page doesn't lose them */
