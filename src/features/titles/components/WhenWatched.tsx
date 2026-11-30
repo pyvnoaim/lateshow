@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isoDay, monthGrid } from "@/features/titles/monthGrid";
@@ -22,18 +22,28 @@ export function WhenWatched({ redate }: { redate: (when: string | null) => Promi
 
   return (
     <div
-      className={`flex basis-full flex-wrap items-center gap-x-4 gap-y-2 text-small text-muted transition-opacity ${pending ? "opacity-50" : ""}`}
+      className={`relative flex basis-full flex-wrap items-center gap-x-4 gap-y-2 text-small text-muted transition-opacity ${pending ? "opacity-50" : ""}`}
     >
       <span>{failed ? "Couldn't save that. Try again." : "Marked as today. Watched it earlier?"}</span>
       <button type="button" disabled={pending} onClick={() => save(null)} className={buttonStyles("text", "text")}>
         A while ago
       </button>
-      {picking ? (
-        <DayPicker onPick={save} onClose={() => setPicking(false)} />
-      ) : (
-        <button type="button" onClick={() => setPicking(true)} className={buttonStyles("text", "text")}>
-          Pick a date
-        </button>
+      <button
+        type="button"
+        aria-expanded={picking}
+        onClick={() => setPicking(!picking)}
+        className={`${buttonStyles("text", "text")} ${picking ? "text-fg" : ""}`}
+      >
+        Pick a date
+      </button>
+      {picking && (
+        <DayPicker
+          onPick={(day) => {
+            setPicking(false);
+            save(day);
+          }}
+          onClose={() => setPicking(false)}
+        />
       )}
     </div>
   );
@@ -48,10 +58,25 @@ function DayPicker({ onPick, onClose }: { onPick: (day: string) => void; onClose
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const atNow = month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth();
   const step = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const outside = (e: PointerEvent) => {
+      // presses on this line (Pick a date toggles) are its own
+      if (!box.current?.parentElement?.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [onClose]);
 
   return (
-    <div onKeyDown={(e) => e.key === "Escape" && onClose()} className="basis-full">
-      <div className="max-w-xs pop rounded-poster p-3 glass-deep">
+    // from the line's start, upward over the buttons: the hero clips anything below it, and on a phone
+    // "Pick a date" may wrap anywhere
+    <div
+      ref={box}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      className="absolute bottom-full left-0 z-30 mb-3 rounded-poster bg-bg/85"
+    >
+      <div className="w-72 pop rounded-poster p-3 glass-deep">
         <div className="flex items-center justify-between pb-2 pl-2">
           <span className="text-label font-semibold text-fg nums" aria-live="polite">
             {month.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
@@ -79,7 +104,7 @@ function DayPicker({ onPick, onClose }: { onPick: (day: string) => void; onClose
             </button>
           </div>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center nums">
+        <div className="grid grid-cols-7 gap-y-1 text-center nums">
           {WEEKDAYS.map((d) => (
             <span key={d} className="pb-1 text-caption">
               {d}
@@ -94,7 +119,7 @@ function DayPicker({ onPick, onClose }: { onPick: (day: string) => void; onClose
                 disabled={day > today}
                 onClick={() => onPick(day)}
                 aria-label={new Date(`${day}T12:00`).toLocaleDateString("en-GB", { dateStyle: "full" })}
-                className={`glass-hover aspect-square press rounded-full text-small text-fg disabled:pointer-events-none disabled:text-muted/40 ${
+                className={`glass-hover mx-auto size-8 press rounded-full text-small text-fg disabled:pointer-events-none disabled:text-muted/40 ${
                   day === today ? "ring-1 ring-fg/30 ring-inset" : ""
                 }`}
               >

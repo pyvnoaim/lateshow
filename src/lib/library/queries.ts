@@ -7,6 +7,7 @@ import { plays } from "@/lib/library/plays";
 import { importBatch, rating, rewatch, watched, watchlist } from "@/lib/db/schema";
 import type { MediaType } from "@/lib/tmdb";
 import type { Unsure } from "@/lib/library/matching";
+import { isJustMarked } from "@/lib/library/justMarked";
 
 const byTitle = (userId: string, type: MediaType, tmdbId: number) => ({
   watched: and(eq(watched.userId, userId), eq(watched.mediaType, type), eq(watched.tmdbId, tmdbId)),
@@ -34,7 +35,7 @@ export async function getTitleLibrary(userId: string, type: MediaType, tmdbId: n
     onWatchlist: listed.length > 0,
     watched: rows.map((r) => `${r.season}-${r.episode}`),
     rating: rated[0]?.value ?? null,
-    justMarked: rows.some((r) => r.at && r.at.getTime() > Date.now() - 86_400_000),
+    justMarked: rows.some((r) => isJustMarked(r.at)),
   };
 }
 
