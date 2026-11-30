@@ -132,6 +132,8 @@ async function expire() {
   });
 }
 
+let starting: Promise<unknown> = Promise.resolve();
+
 async function startSync(site: string) {
   const running = await local<Job>("job");
   // still reading (the tab), or importing what it read (the tab is gone then, the state says so): one at a time
@@ -256,7 +258,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (msg.type === "lateshow:sync" && msg.site) {
-    void startSync(msg.site).then(() => sendResponse({ ok: true }));
+    const site = msg.site;
+    // one start at a time: two at once both saw no job running and both opened a tab (Sync on the profile asks for all)
+    starting = starting.then(() => startSync(site)).catch(() => {});
+    void starting.then(() => sendResponse({ ok: true }));
     return true;
   }
   // a history page asks whether it was opened for a sync (only the job's own tab is)

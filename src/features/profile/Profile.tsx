@@ -26,11 +26,13 @@ import {
   getStats,
   getWatchlist,
   getWatchTimes,
+  getLastImports,
 } from "@/lib/library/queries";
 import { getLanguage } from "@/lib/region";
 import { getTitle, img, titleToCard, type Card } from "@/lib/tmdb";
 import { TmdbImage } from "@/components/TmdbImage";
 import { SignOutButton } from "./components/SignOutButton";
+import { SyncButton } from "./components/SyncButton";
 import { YearHeatmap } from "./components/YearHeatmap";
 import { NewListForm } from "./components/NewListForm";
 import { watchDay } from "@/lib/library/importing";
@@ -136,7 +138,7 @@ export async function Profile({
   const lang = await getLanguage();
   // A friend who keeps their activity private: nothing of theirs is even read, not just hidden.
   const none = Promise.resolve([] as never[]);
-  const [stats, history, watchlist, times, watchYears, friendCount, friends] = await Promise.all([
+  const [stats, history, watchlist, times, watchYears, friendCount, friends, lastImports] = await Promise.all([
     hidden ? { movies: 0, episodes: 0, minutes: 0 } : getStats(uid),
     hidden || tab !== "history" ? none : getHistory(uid, pages * HISTORY_PAGE + 1),
     hidden ? none : getWatchlist(uid),
@@ -160,6 +162,7 @@ export async function Profile({
           ),
         )
       : [],
+    self ? getLastImports(uid) : new Map<string, Date | null>(),
   ]);
   // a friend's profile leads with how alike your taste is, and the titles you both watched
   const match = !self && !hidden ? await getMatch(session.user.id, uid, lang) : null;
@@ -217,6 +220,7 @@ export async function Profile({
             <>
               {/* quiet links first, the one button at the edge */}
               <div className="flex gap-6">
+                <SyncButton sources={[...lastImports.keys()]} />
                 <Link href="/settings" className={buttonStyles("text", "text")}>
                   Settings
                 </Link>
