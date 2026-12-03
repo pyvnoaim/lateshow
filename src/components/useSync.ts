@@ -13,6 +13,8 @@ export type SyncState = {
   message?: string;
   /** the site changed shape: the reader needs an update, syncing again won't help */
   outdated?: string;
+  /** fixed on the site (signed out, another profile): the page offers to open it */
+  onSite?: boolean;
   /** a site's first sync, reading its whole history: minutes, so the page says so */
   first?: boolean;
   queued?: string[];
@@ -21,6 +23,13 @@ export type SyncState = {
 
 /** The sites the extension syncs by itself, the others come from a file */
 export const SYNCED = ["Netflix", "Prime Video", "Crunchyroll"];
+
+/** Each site's watch history, the page a sync reads (the extension's HISTORY), opened to sign in there */
+export const HISTORY: Record<string, string> = {
+  Netflix: "https://www.netflix.com/settings/viewed",
+  "Prime Video": "https://www.primevideo.com/settings/watch-history",
+  Crunchyroll: "https://www.crunchyroll.com/history",
+};
 
 /**
  * Sync through the extension from this page: the page asks the extension's script here (lateshow.ts), which hands

@@ -7,7 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { ago } from "@/lib/ago";
 import { ListBox } from "./ListBox";
 import { useExtension } from "@/components/useExtension";
-import { SYNCED, syncStep, useSync } from "@/components/useSync";
+import { HISTORY, SYNCED, syncStep, useSync } from "@/components/useSync";
 
 /** `posters`: small poster urls of what it brought (a few), `titles`: how many films and series in all */
 export type PastImport = {
@@ -105,7 +105,21 @@ export function PastImports({
                 <span suppressHydrationWarning className="text-caption text-muted nums">
                   {sub}
                 </span>
-                {failed && <span className="text-caption text-pretty text-danger">{failed.message}</span>}
+                {failed && (
+                  <span className="text-caption text-pretty text-danger">
+                    {failed.message} {/* signed out there or on another profile: fixed on the site, then Sync again */}
+                    {failed.onSite && HISTORY[source] && (
+                      <a
+                        href={HISTORY[source]}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-medium text-fg underline"
+                      >
+                        Open {source}
+                      </a>
+                    )}
+                  </span>
+                )}
               </span>
               {/* a reader that needs an update stays broken until the next extension version: no Sync then */}
               {site && canSync && !failed?.outdated && (

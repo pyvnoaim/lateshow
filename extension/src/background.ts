@@ -70,6 +70,8 @@ export type SyncState = {
   message?: string;
   /** what changed when the site's data changed shape (`Outdated`): the reader needs an update, trying again won't help */
   outdated?: string;
+  /** an error you fix on the site (signed out, another profile, the page didn't answer): "Open Netflix" beside it */
+  onSite?: boolean;
   /** the site's profile it synced */
   profile?: string | null;
   /** reading a site's whole history (its first sync): that takes minutes, the popup and Lateshow say so */
@@ -139,6 +141,7 @@ async function expire() {
     site: j.site,
     phase: "error",
     message: `${j.site} didn't answer. Check you're signed in there and on your profile, then try again.`,
+    onSite: true,
   });
 }
 
@@ -183,6 +186,7 @@ async function importRows(job: Job, rows: unknown[], newest: number, profile: st
         site: job.site,
         phase: "error",
         message: `${job.site} is on ${profile}, not ${mine}. Switch to ${mine} there and sync again.`,
+        onSite: true,
       });
     if (!mine)
       await chrome.storage.local.set({
@@ -237,6 +241,7 @@ chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
       site: job.site,
       phase: "error",
       message: `Open ${job.site} in this browser, signed in and on your profile, then sync again.`,
+      onSite: true,
     });
   });
 });
@@ -303,7 +308,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 outdated: msg.outdated,
                 message: `The ${mine.site} reader needs an update (${msg.outdated}). Nothing was changed.`,
               }
-            : { site: mine.site, phase: "error", message: msg.message ?? "Reading stopped." },
+            : // the page's reader stopped: signed out there, or its app hadn't loaded yet
+              { site: mine.site, phase: "error", message: msg.message ?? "Reading stopped.", onSite: true },
         );
       }
     });

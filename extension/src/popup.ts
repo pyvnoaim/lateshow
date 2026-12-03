@@ -166,9 +166,17 @@ function syncCard(s: SyncState) {
     card.append(head, el("p", "note", said ?? ""));
     // a changed site stays changed until the next version: no Try again then
     if (!s.outdated) {
-      const again = el("button", "pill", "Try again");
+      const row = el("div", "pills");
+      // fixed on the site (sign in, pick your profile): it opens there, Try again once that's done
+      if (s.onSite && site) {
+        const open = el("button", "pill", `Open ${s.site}`);
+        open.addEventListener("click", () => void chrome.tabs.create({ url: site.url }));
+        row.append(open);
+      }
+      const again = el("button", s.onSite ? "pill quiet" : "pill", "Try again");
       again.addEventListener("click", () => void chrome.runtime.sendMessage({ type: "lateshow:sync", site: s.site }));
-      card.append(again);
+      row.append(again);
+      card.append(row);
     }
     return card;
   }

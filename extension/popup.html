@@ -162,6 +162,15 @@
         color: var(--bg);
         background: linear-gradient(180deg, #f2f6fd, #a9c2ea);
       }
+      /* an error fixed on the site: Open Netflix leads, Try again sits beside it, quieter */
+      .pills {
+        display: flex;
+        gap: 8px;
+      }
+      .pill.quiet {
+        color: var(--fg);
+        background: rgb(255 255 255 / 0.1);
+      }
       .primary:active,
       .pill:active,
       .sync-btn:active,

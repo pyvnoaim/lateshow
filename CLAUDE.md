@@ -87,6 +87,8 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
   Something you removed here comes back while it's still on the site's list (or switch watchlists off).
   Profiles: only yours marks (Netflix userInfo name, Crunchyroll /accounts/v1/me/multiprofile `is_selected`, Prime
   page data `activeProfile.name`), the first that finishes something is yours, the popup changes it.
+  An error fixed on the site (signed out, another profile, no answer, the reader stopped) carries `onSite`: the popup
+  shows "Open Netflix" beside Try again, Settings a link (0.8.1).
   A site that changed shape (2026-11-18, 0.7.8): `Outdated` in importing.ts (a moved list, 400/404/410/412, HTML
   instead of JSON, none of 5+ entries readable = `checkRead`) ends a sync at once, the popup says "The Prime Video
   reader needs an update" without Try again, Settings shows the same. Signed out or 5xx stays a normal error.
@@ -299,7 +301,9 @@ lists (/l/<id>, see Todo), update bar after a deploy (`UpdateBar`: build id from
       watched for History ·
       6 watch together sync (above), plus: an intro skip skips for everyone, Prime ad breaks pause the sync like
       YouTube's, "Wait for me" and everyone resumes together ·
-      7 Lateshow on the sites, optional and small: a Watched check on their posters, your rating, friends who
+      7 Lateshow on the sites (drafts 2026-12-03, chosen: A marks in the poster's corner (watched check, watchlist
+      mark, a line where you are, + Watchlist and Mark watched on hover), C a glass card in the title page's corner
+      (watched, your rating, friends, Open in Lateshow), E a popup switch, off by default), optional and small: a Watched check on their posters, your rating, friends who
       watched and + Watchlist on their title pages. Most fragile, so last.
       Robustness throughout: each site's reader is its own module with a saved snapshot of the site's data as a test
       fixture (a site change fails a test, not your import), and the popup says "The Prime reader needs an update"
