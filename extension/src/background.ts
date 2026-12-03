@@ -72,6 +72,8 @@ export type SyncState = {
   outdated?: string;
   /** the site's profile it synced */
   profile?: string | null;
+  /** reading a site's whole history (its first sync): that takes minutes, the popup and Lateshow say so */
+  first?: boolean;
   /** sites waiting their turn (Sync clicked while one ran), first is next */
   queued?: string[];
   at: number;
@@ -166,7 +168,7 @@ async function startSync(site: string) {
       started: Date.now(),
     } satisfies Job,
   });
-  await setState({ site, phase: "reading", read: 0 });
+  await setState({ site, phase: "reading", read: 0, first: !synced[site] });
   void expire();
 }
 
@@ -287,7 +289,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // a sign of life: the 3 minutes count from here (a first read of a long history takes longer than that).
         // Its own key with the tab: progress isn't awaited, rewriting the job could bring back one that just ended
         await chrome.storage.local.set({ alive: { tabId: mine.tabId, at: Date.now() } });
-        await setState({ site: mine.site, phase: "reading", read: msg.titles ?? 0 });
+        await setState({ site: mine.site, phase: "reading", read: msg.titles ?? 0, first: mine.since === 0 });
       }
       if (msg.type === "lateshow:sync-rows")
         await importRows(mine, msg.rows ?? [], msg.newest ?? 0, (msg.profile as string | null | undefined) ?? null);

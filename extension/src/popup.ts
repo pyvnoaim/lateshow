@@ -138,7 +138,9 @@ function progress(card: HTMLElement, s: SyncState) {
     s.phase === "reading"
       ? `Reading in a background tab · ${plural(s.read ?? 0, "title")}`
       : `Matching · ${(s.done ?? 0).toLocaleString("en")} of ${plural(s.total ?? 0, "title")}`;
-  card.querySelector(".note")!.textContent = `${line}. You can close this.`;
+  // a first sync reads everything there is, which takes minutes: say so, or it looks stuck
+  const wait = s.phase === "reading" && s.first ? " The first sync reads all of it, a few minutes." : "";
+  card.querySelector(".note")!.textContent = `${line}.${wait} You can close this.`;
 }
 
 /** D: a sync that runs, or one that just ended */

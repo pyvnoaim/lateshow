@@ -128,23 +128,32 @@ async function myList(build: string | null, onProgress: (done: number, all: numb
   );
   if (!res.ok) throw new Error(`Netflix answered ${res.status} for My List`);
   const rows = readNetflixWatchlist((await res.json()) as NetflixListAnswer);
-  // ponytail: years for the first 300 shows (~2 min), the rest match by name, so a sync stays inside its 5 minutes
-  const shows = rows.filter((r) => r.type === "tv").slice(0, 300);
-  for (const [i, row] of shows.entries()) {
-    onProgress(i, shows.length);
+  // A show's year, remembered per Netflix id (0 = Netflix gave none): the daily sync reads My List again, and only
+  // what's new on it is looked up. Each lookup is a sign of life, so a long first list doesn't end the sync
+  const known = (await chrome.storage.local.get("nfYears")).nfYears as Record<string, number> | undefined;
+  const years = { ...known };
+  const shows = rows.filter((r) => r.type === "tv");
+  const id = (row: ImportRow) => row.refs![0].slice(8);
+  const ask = shows.filter((r) => !(id(r) in years));
+  for (const [i, row] of ask.entries()) {
+    onProgress(i, ask.length);
     try {
       const v = (
-        (await getJson(`/nq/website/memberapi/release/metadata?movieid=${row.refs![0].slice(8)}`)) as {
+        (await getJson(`/nq/website/memberapi/release/metadata?movieid=${id(row)}`)) as {
           video?: { seasons?: { year?: number }[] };
         }
       ).video;
       const first = Math.min(...(v?.seasons ?? []).map((s) => s.year ?? Infinity));
-      if (Number.isFinite(first)) row.year = first;
+      years[id(row)] = Number.isFinite(first) ? first : 0;
     } catch {
-      // no year: matched by name, like Prime's shows
+      // not remembered: asked again next sync, matched by name this time like Prime's shows
     }
+    // kept as it goes, so a sync that ends midway doesn't ask these again
+    if (i % 25 === 24) await chrome.storage.local.set({ nfYears: years });
     await pause(150); // gently
   }
+  if (ask.length) await chrome.storage.local.set({ nfYears: years });
+  for (const row of shows) if (years[id(row)]) row.year = years[id(row)];
   return rows;
 }
 

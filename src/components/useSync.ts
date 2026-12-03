@@ -13,6 +13,8 @@ export type SyncState = {
   message?: string;
   /** the site changed shape: the reader needs an update, syncing again won't help */
   outdated?: string;
+  /** a site's first sync, reading its whole history: minutes, so the page says so */
+  first?: boolean;
   queued?: string[];
   at: number;
 };
@@ -59,6 +61,6 @@ const n = (x: number) => x.toLocaleString("en");
 export function syncStep(s: SyncState) {
   const read = s.read ?? 0;
   return s.phase === "reading"
-    ? `read ${n(read)} ${read === 1 ? "title" : "titles"}`
+    ? `read ${n(read)} ${read === 1 ? "title" : "titles"}${s.first ? ", the first sync takes a few minutes" : ""}`
     : `matching ${n(s.done ?? 0)} of ${n(s.total ?? 0)}`;
 }
