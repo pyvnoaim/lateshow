@@ -34,6 +34,12 @@ export function SyncButton({ sources }: { sources: string[] }) {
           `Sync again: ${sites.join(", ")}`,
         ]
       : [`Bring in what's new from ${sites.join(", ")}`, undefined];
+  // reading: how much there is isn't known yet, a light runs (like the popup). Matching: the share done
+  const progress = !sync.busy
+    ? undefined
+    : s!.phase === "importing" && s!.total
+      ? String(Math.round((100 * (s!.done ?? 0)) / s!.total))
+      : "running";
 
   return (
     <button
@@ -44,6 +50,7 @@ export function SyncButton({ sources }: { sources: string[] }) {
       onClick={() => !sync.busy && sites.forEach((site, i) => setTimeout(() => sync.start(site), i * 1000))}
       data-tip={tip}
       data-tip-meta={meta}
+      data-tip-progress={progress}
       className={`${buttonStyles("text", "text")} inline-flex items-center gap-1.5`}
     >
       <RefreshCw size={14} strokeWidth={2} aria-hidden className={sync.busy ? "animate-spin" : ""} />

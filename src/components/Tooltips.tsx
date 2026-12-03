@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 
-type Tip = { text: string; meta?: string; keyCap?: string; anchor: DOMRect };
+/** `progress`: a percent for a bar under the text, "running" for a light that runs (how much is left isn't known) */
+type Tip = { text: string; meta?: string; keyCap?: string; progress?: string; anchor: DOMRect };
 
 const DELAY_MS = 350; // before the first tooltip
 const WARM_MS = 600; // moving to another tip within this time shows it at once
@@ -10,7 +12,8 @@ const GAP = 10;
 const EDGE = 8;
 
 /**
- * One tooltip for the whole site. Any element with `data-tip="Text"` (optional `data-tip-meta="grey line"`, `data-tip-key="/"` for a shortcut)
+ * One tooltip for the whole site. Any element with `data-tip="Text"` (optional `data-tip-meta="grey line"`, `data-tip-key="/"` for a shortcut,
+ * `data-tip-progress="40"` or `"running"` for a bar)
  * gets a small glass tooltip above it, on hover and on keyboard focus. One listener, so a grid with hundreds of
  * squares costs nothing. Flips below near the top of the window, never leaves the window.
  */
@@ -27,9 +30,9 @@ export function Tooltips() {
     // a tip that changes while it shows (a sync's progress) changes in place
     const watch = new MutationObserver(() => {
       if (!visible || !(current instanceof HTMLElement)) return;
-      const { tip: text, tipMeta: meta, tipKey: keyCap } = current.dataset;
+      const { tip: text, tipMeta: meta, tipKey: keyCap, tipProgress: progress } = current.dataset;
       if (!text) return hide();
-      setTip({ text, meta, keyCap, anchor: current.getBoundingClientRect() });
+      setTip({ text, meta, keyCap, progress, anchor: current.getBoundingClientRect() });
     });
 
     const show = (el: HTMLElement) => {
@@ -41,9 +44,10 @@ export function Tooltips() {
         // a button whose menu is open by now (focus from the click that opened it): the tip would sit on the menu
         if (el.getAttribute("aria-expanded") === "true") return;
         visible = true;
-        setTip({ text, meta: el.dataset.tipMeta, keyCap: el.dataset.tipKey, anchor: el.getBoundingClientRect() });
+        const { tipMeta: meta, tipKey: keyCap, tipProgress: progress } = el.dataset;
+        setTip({ text, meta, keyCap, progress, anchor: el.getBoundingClientRect() });
         watch.disconnect();
-        watch.observe(el, { attributeFilter: ["data-tip", "data-tip-meta"] });
+        watch.observe(el, { attributeFilter: ["data-tip", "data-tip-meta", "data-tip-progress"] });
       };
       // one already showing (moving along a grid) or just closed: switch at once, no second delay
       if (visible || Date.now() < warmUntil) open();
@@ -113,6 +117,13 @@ export function Tooltips() {
         )}
       </div>
       {tip.meta && <div className="text-fg/70 nums">{tip.meta}</div>}
+      {tip.progress === "running" ? (
+        <div aria-hidden className="mt-2 h-0.75 w-full overflow-hidden rounded-full bg-fg/25">
+          <div className="h-full bar-run rounded-full bg-accent" />
+        </div>
+      ) : (
+        tip.progress && <ProgressBar percent={Number(tip.progress)} label={tip.text} className="mt-2 w-full" />
+      )}
     </div>
   );
 }

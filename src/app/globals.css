@@ -91,6 +91,7 @@
   --duration-deal: 720ms; /* "Can't decide?": a pick dealt in */
   --duration-curtain: 950ms; /* its picture opening from the bottom */
   --duration-shimmer: 2200ms; /* one sweep of the skeleton light */
+  --duration-bar-run: 1400ms; /* one run of the light on a bar whose end isn't known (the extension's popup too) */
   --delay-skeleton: 150ms; /* skeletons only show if loading takes longer than this */
   --duration-page-out: 140ms; /* page switch: the old page leaves fast */
   --duration-page-in: 420ms; /* the new one rises in after it */
@@ -603,6 +604,16 @@
 /* Skeleton: a placeholder with the same hairline and top edge as real cards. One soft diagonal light sweeps across
    the whole screen (background fixed to the viewport), so every placeholder shines in sync. Fades in after a moment,
    so fast loads never flash a skeleton. */
+/* the fill of a bar whose end isn't known yet (a sync reading): a light runs along, like the extension's popup */
+@utility bar-run {
+  width: 35%;
+  animation: bar-run var(--duration-bar-run) ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    width: 100%;
+    opacity: 0.4;
+    animation: none;
+  }
+}
 @utility sk {
   background-color: var(--color-raised);
   background-image: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.07) 50%, transparent 65%);
@@ -769,6 +780,14 @@
   100% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+@keyframes bar-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
   }
 }
 @keyframes shimmer {
