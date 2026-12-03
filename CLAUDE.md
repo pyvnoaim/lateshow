@@ -177,7 +177,7 @@ pure logic extracted with a `*.test.ts` beside it, no barrel files, move code to
 - Every page: press feel, shaped skeletons (no spinners for loading; rooms' small braille Spinner means waiting on people, not loading), reserved image space + blur-up, optimistic toggles, tabular nums,
   visible focus ring, empty states with one action, Esc closes overlays, `/` opens search.
 - Screenshot desktop and phone after every UI change before calling it done.
-- Drafts canvases: none open. The Plus one canvas (2026-11-17) is built and deleted. The Rooms canvas (2026-11-17, match page A, lobby L1) is built and deleted. The extension install, popup and Settings drafts (2026-11-15) are built and their canvases deleted.
+- Drafts canvases open (2026-12-03): year in review "Previously on 2026" https://claude.ai/artifact/AWHNVhEhYrQVx2TRMWpXXx, Lateshow on the sites (extension step 7) https://claude.ai/artifact/UUz8JDmbY9RzbzojcK2tGi. The Plus one canvas (2026-11-17) is built and deleted. The Rooms canvas (2026-11-17, match page A, lobby L1) is built and deleted. The extension install, popup and Settings drafts (2026-11-15) are built and their canvases deleted.
 
 ## Built
 
