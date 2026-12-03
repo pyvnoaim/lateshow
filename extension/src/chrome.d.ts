@@ -23,6 +23,7 @@ declare namespace chrome {
     const onUpdated: {
       addListener(fn: (tabId: number, info: { status?: string; url?: string }, tab: Tab) => void): void;
     };
+    const onRemoved: { addListener(fn: (tabId: number) => void): void };
     function update(tabId: number, p: { url: string }): Promise<Tab>;
   }
   namespace storage {

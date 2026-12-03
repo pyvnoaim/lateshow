@@ -102,6 +102,10 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
   renders. Not yet seen with real accounts there: Connect, a sync, marking (WebKit plays Netflix and Prime with
   FairPlay, their players may answer differently). Its key shows as "Safari on macOS". Lenira doesn't update store
   extensions by itself: remove and add again.
+  Sync from Lateshow's pages failed there (2026-12-03): Lenira loaded extensions after restoring tabs and never told
+  them about those tabs, so `runtime.sendMessage` from lateshow.ts got "Tab not found" (fixed in Lenira's `load`).
+  Since 0.8.2 a page that can't reach the extension says so ("The extension didn't answer"), and closing a sync's
+  tab ends that sync at once.
   Signed for keeps (Firefox): unlisted at addons.mozilla.org (source code: Yes, the source zip).
   Raise "version" in manifest.template.json before each upload.
   Since 2026-11-15 CI does it (job `extension` in ci.yml): a version not yet in public/extension/updates.json gets

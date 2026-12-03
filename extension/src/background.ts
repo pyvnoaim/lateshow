@@ -246,6 +246,20 @@ chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
   });
 });
 
+// the sync's tab closed by hand: end it now (the next site starts), not after 3 silent minutes. endJob removes the
+// job before closing its own tab, so this only sees tabs closed by someone else
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void local<Job>("job").then(async (job) => {
+    if (!job || job.tabId !== tabId) return;
+    await chrome.storage.local.remove("job");
+    await setState({
+      site: job.site,
+      phase: "error",
+      message: `The ${job.site} tab was closed. Sync again to read it.`,
+    });
+  });
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const msg = message as {
     type?: string;

@@ -83,7 +83,20 @@ const SYNCABLE = ["Netflix", "Prime Video", "Crunchyroll"];
 window.addEventListener("message", (e) => {
   const d = e.data as { type?: string; site?: unknown } | null;
   if (e.source !== window || d?.type !== "lateshow:sync-start" || !SYNCABLE.includes(d.site as string)) return;
-  void chrome.runtime.sendMessage({ type: "lateshow:sync", site: d.site as string });
+  // the extension can't be reached from this page (updated since it loaded, or a browser that never told it about
+  // this tab: Lenira, "Tab not found"): say so instead of nothing
+  const cutOff = () =>
+    tell({
+      site: d.site,
+      phase: "error",
+      message: "The extension didn't answer. Reload this page, or sync from its popup.",
+      at: Date.now(),
+    });
+  try {
+    chrome.runtime.sendMessage({ type: "lateshow:sync", site: d.site as string }).catch(cutOff);
+  } catch {
+    cutOff();
+  }
 });
 const tell = (state: unknown) => state && window.postMessage({ type: "lateshow:sync-state", state }, location.origin);
 void chrome.storage.local.get("syncState").then((r) => tell(r.syncState));
