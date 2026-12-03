@@ -28,10 +28,12 @@ export function reader(source: string, readHistory: ReadHistory) {
     })());
 }
 
-// Firefox makes a content script's requests as the extension, `content.fetch` as the page (with its sign-in)
+// Firefox makes a content script's requests as the extension, `content.fetch` as the page (with its sign-in).
+// Chrome has no `content`, but a page element with id="content" shows up under that name (Crunchyroll's since
+// 2026-12): only a real fetch counts, else the whole script died on load and a sync waited 3 silent minutes
 export const pageFetch: typeof fetch = (() => {
-  const content = (globalThis as { content?: { fetch: typeof fetch } }).content;
-  return content ? content.fetch.bind(content) : fetch.bind(globalThis);
+  const content = (globalThis as { content?: { fetch?: unknown } }).content;
+  return typeof content?.fetch === "function" ? (content.fetch as typeof fetch).bind(content) : fetch.bind(globalThis);
 })();
 
 /** JSON from the site, or an error that says what came back (so a changed site shows up as something to fix) */

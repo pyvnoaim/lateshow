@@ -423,3 +423,29 @@ chrome.storage.onChanged.addListener((changes) => {
 // wakes the background, which ends a sync that's past its time (its timer died with a suspended background)
 void chrome.runtime.sendMessage({ type: "lateshow:wake" }).catch(() => {});
 rerender();
+
+// The version, and in Chrome "Check for updates": the store is asked now instead of within hours, and a new
+// version is put in at once (the extension restarts, this popup closes). Firefox and Zen check by themselves,
+// Lenira never does (remove and add again).
+const footer = document.getElementById("version")!;
+const version = `Version ${chrome.runtime.getManifest().version}`;
+footer.textContent = version;
+const check = chrome.runtime.requestUpdateCheck;
+if (check) {
+  const button = el("button", "link", "Check for updates");
+  footer.append(" · ", button);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    chrome.runtime.onUpdateAvailable.addListener(() => chrome.runtime.reload());
+    const { status, version: next } = await check().catch(() => ({ status: "throttled" as const, version: "" }));
+    // already downloaded before this click: no event comes again, a restart puts it in
+    if (status === "update_available") setTimeout(() => chrome.runtime.reload(), 3000);
+    footer.textContent = `${version} · ${
+      status === "update_available"
+        ? `Updating to ${next}`
+        : status === "no_update"
+          ? "Up to date"
+          : "Checked a moment ago. Try again in a few minutes."
+    }`;
+  });
+}

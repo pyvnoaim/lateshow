@@ -104,6 +104,10 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
   extensions by itself: remove and add again.
   Sync from Lateshow's pages failed there (2026-12-03): Lenira loaded extensions after restoring tabs and never told
   them about those tabs, so `runtime.sendMessage` from lateshow.ts got "Tab not found" (fixed in Lenira's `load`).
+  Crunchyroll's sync was silent until 0.8.3 (2026-12-03): its page got `<div id="content">`, which Chrome exposes as
+  `window.content`, so `pageFetch` (Firefox's `content.fetch`) threw on load and the whole script died. Check a
+  global's type, never just that it exists. Popup footer: version + "Check for updates" (Chrome's requestUpdateCheck,
+  then reload).
   Since 0.8.2 a page that can't reach the extension says so ("The extension didn't answer"), and closing a sync's
   tab ends that sync at once.
   Signed for keeps (Firefox): unlisted at addons.mozilla.org (source code: Yes, the source zip).

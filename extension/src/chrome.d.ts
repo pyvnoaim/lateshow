@@ -52,6 +52,11 @@ declare namespace chrome {
     const onConnect: { addListener(fn: (port: Port) => void): void };
     function sendMessage<T>(message: { type: string; [key: string]: unknown }): Promise<T>;
     function getManifest(): { version: string };
+    /** Chrome (Firefox has none): asks the store now instead of within hours */
+    const requestUpdateCheck:
+      (() => Promise<{ status: "update_available" | "no_update" | "throttled"; version?: string }>) | undefined;
+    const onUpdateAvailable: { addListener(fn: () => void): void };
+    function reload(): void;
   }
   namespace permissions {
     function contains(p: { origins: string[] }): Promise<boolean>;
