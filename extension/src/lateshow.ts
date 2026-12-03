@@ -87,6 +87,8 @@ window.addEventListener("message", (e) => {
 });
 const tell = (state: unknown) => state && window.postMessage({ type: "lateshow:sync-state", state }, location.origin);
 void chrome.storage.local.get("syncState").then((r) => tell(r.syncState));
+// wakes the background like the popup does, which ends a sync past its time (its timer died with a suspended background)
+void chrome.runtime.sendMessage({ type: "lateshow:wake" }).catch(() => {});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.syncState) tell(changes.syncState.newValue);
 });

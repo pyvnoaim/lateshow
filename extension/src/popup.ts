@@ -389,7 +389,8 @@ async function render() {
   if (marks) out.push(marks);
   // busy while a tab reads or what it read is imported (the tab is gone by then)
   const busy =
-    (job && Date.now() - (job.started ?? 0) < STALE) || (state?.phase === "importing" && Date.now() - state.at < STALE)
+    (job && Date.now() - (job.started ?? 0) < STALE) ||
+    ((state?.phase === "importing" || state?.phase === "reading") && Date.now() - state.at < STALE)
       ? (state?.site ?? null)
       : null;
   // when it last synced, else (synced before 0.6.6) how far it had read

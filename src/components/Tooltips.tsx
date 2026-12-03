@@ -24,6 +24,13 @@ export function Tooltips() {
     let warmUntil = 0;
     let current: Element | null = null;
     let visible = false;
+    // a tip that changes while it shows (a sync's progress) changes in place
+    const watch = new MutationObserver(() => {
+      if (!visible || !(current instanceof HTMLElement)) return;
+      const { tip: text, tipMeta: meta, tipKey: keyCap } = current.dataset;
+      if (!text) return hide();
+      setTip({ text, meta, keyCap, anchor: current.getBoundingClientRect() });
+    });
 
     const show = (el: HTMLElement) => {
       const text = el.dataset.tip;
@@ -35,6 +42,8 @@ export function Tooltips() {
         if (el.getAttribute("aria-expanded") === "true") return;
         visible = true;
         setTip({ text, meta: el.dataset.tipMeta, keyCap: el.dataset.tipKey, anchor: el.getBoundingClientRect() });
+        watch.disconnect();
+        watch.observe(el, { attributeFilter: ["data-tip", "data-tip-meta"] });
       };
       // one already showing (moving along a grid) or just closed: switch at once, no second delay
       if (visible || Date.now() < warmUntil) open();
@@ -45,6 +54,7 @@ export function Tooltips() {
       if (visible) warmUntil = Date.now() + WARM_MS;
       visible = false;
       current = null;
+      watch.disconnect();
       setTip(null);
     };
     const find = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[data-tip]") : null);
@@ -66,6 +76,7 @@ export function Tooltips() {
     window.addEventListener("scroll", hide, { capture: true, passive: true });
     return () => {
       clearTimeout(showTimer);
+      watch.disconnect();
       document.removeEventListener("pointerover", over);
       document.removeEventListener("focusin", focus);
       document.removeEventListener("focusout", hide);

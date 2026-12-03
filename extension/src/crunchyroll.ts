@@ -82,7 +82,11 @@ const readHistory: ReadHistory = async (onProgress, since, opts) => {
       await lookUp(ids.slice(ids.length / 2));
     }
   };
-  for (let i = 0; i < bare.length; i += 50) await lookUp(bare.slice(i, i + 50));
+  for (let i = 0; i < bare.length; i += 50) {
+    await lookUp(bare.slice(i, i + 50));
+    // a sign of life for a sync (background.ts ends one that says nothing for 3 minutes)
+    onProgress({ pages: 0, titles: entries.length, oldest: "", at: Date.now(), step: "Looking up details" });
+  }
   for (const e of kept) if (!e.panel && details.has(e.id)) e.panel = details.get(e.id);
 
   const newest = Math.max(0, ...entries.map((e) => Date.parse(e.date_played ?? "") || 0));

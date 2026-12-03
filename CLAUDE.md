@@ -44,7 +44,9 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
   the reader reads what's new since `synced[site]` without the card and hands the rows back, the tab closes, rows go
   to /api/extension/import in batches of 40 (`lib/extension/sync.ts` → `lib/library/importRun.ts`, the same import as
   Settings, never in a "use server" file since it takes a user id). Unclear titles wait in Settings. A job older than
-  5 minutes counts as over.
+  5 minutes counts as over. Since 0.8.0 a sync's tab may stay silent 3 minutes from its last progress (`alive`), not
+  from its start (a first Crunchyroll read ran past it), and a read or import left stuck ends on the next background
+  start, which Lateshow's pages wake like the popup. Profile Sync's tooltip shows the step (`syncStep`, Settings too).
   Since 2026-11-18 (0.7.7): a sync reads from 7 days before `synced[site]` again (`OVERLAP`: what was only started
   then, rewatches, anything dropped; the server ignores what it has, a skipped unclear title is remembered in
   `import_batch.skipped` with its day, so the same days don't ask twice and watching more asks again) · each site synced before syncs by itself once a day (`autoSync` on the

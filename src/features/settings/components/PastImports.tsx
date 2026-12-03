@@ -7,7 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { ago } from "@/lib/ago";
 import { ListBox } from "./ListBox";
 import { useExtension } from "@/components/useExtension";
-import { SYNCED, useSync } from "@/components/useSync";
+import { SYNCED, syncStep, useSync } from "@/components/useSync";
 
 /** `posters`: small poster urls of what it brought (a few), `titles`: how many films and series in all */
 export type PastImport = {
@@ -68,13 +68,11 @@ export function PastImports({
         const listed = runs.reduce((s, r) => s + r.listed, 0);
         const site = SYNCED.includes(source);
         const logo = logos[source];
-        const running = sync.state?.site === source && ["reading", "importing"].includes(sync.state.phase);
+        const running = sync.busy && sync.state?.site === source;
         // a sync from here that failed says why (signed out on the site, another profile, Lateshow not reached)
-        const failed = sync.state?.site === source && sync.state.phase === "error" ? sync.state.message : null;
+        const failed = sync.state?.site === source && sync.state.phase === "error" ? sync.state : null;
         const sub = running
-          ? sync.state!.phase === "reading"
-            ? `Syncing · read ${plural(sync.state!.read ?? 0, "title")}`
-            : `Syncing · matching ${n(sync.state!.done ?? 0)} of ${n(sync.state!.total ?? 0)}`
+          ? `Syncing · ${syncStep(sync.state!)}`
           : [watches && plural(watches, "watch", "watches"), listed && `${n(listed)} on your watchlist`]
               .filter(Boolean)
               .concat(
@@ -107,9 +105,10 @@ export function PastImports({
                 <span suppressHydrationWarning className="text-caption text-muted nums">
                   {sub}
                 </span>
-                {failed && <span className="text-caption text-pretty text-danger">{failed}</span>}
+                {failed && <span className="text-caption text-pretty text-danger">{failed.message}</span>}
               </span>
-              {site && canSync && (
+              {/* a reader that needs an update stays broken until the next extension version: no Sync then */}
+              {site && canSync && !failed?.outdated && (
                 <button
                   type="button"
                   disabled={running || queued}

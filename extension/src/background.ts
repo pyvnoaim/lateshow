@@ -121,8 +121,16 @@ async function endJob(job: Job | undefined) {
 const TIMEOUT = 180_000;
 async function expire() {
   const j = await local<Job>("job");
-  if (!j) return;
-  const left = j.started + TIMEOUT - Date.now();
+  if (!j) {
+    // an import that died with its background (the tab is gone by then): nobody else ends it, so the popup and
+    // Lateshow's pages would say Syncing forever
+    const s = await local<SyncState>("syncState");
+    if ((s?.phase === "importing" || s?.phase === "reading") && Date.now() - s.at > STALE)
+      await setState({ site: s.site, phase: "error", message: "The import stopped. Sync again to bring in the rest." });
+    return;
+  }
+  const alive = await local<{ tabId: number; at: number }>("alive");
+  const left = Math.max(j.started, alive?.tabId === j.tabId ? alive.at : 0) + TIMEOUT - Date.now();
   if (left > 0) return void setTimeout(() => void expire(), left);
   await endJob(j);
   await setState({
@@ -138,7 +146,7 @@ async function startSync(site: string) {
   const running = await local<Job>("job");
   // still reading (the tab), or importing what it read (the tab is gone then, the state says so): one at a time
   const state = await local<SyncState>("syncState");
-  const importing = state?.phase === "importing" && Date.now() - state.at < STALE;
+  const importing = (state?.phase === "importing" || state?.phase === "reading") && Date.now() - state.at < STALE;
   if (!HISTORY[site]) return;
   // one at a time: a Sync clicked meanwhile waits its turn (once, never the one running)
   if (importing || (running && Date.now() - running.started < STALE)) {
@@ -275,8 +283,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       sendResponse(null);
       if (!mine) return;
-      if (msg.type === "lateshow:sync-progress")
+      if (msg.type === "lateshow:sync-progress") {
+        // a sign of life: the 3 minutes count from here (a first read of a long history takes longer than that).
+        // Its own key with the tab: progress isn't awaited, rewriting the job could bring back one that just ended
+        await chrome.storage.local.set({ alive: { tabId: mine.tabId, at: Date.now() } });
         await setState({ site: mine.site, phase: "reading", read: msg.titles ?? 0 });
+      }
       if (msg.type === "lateshow:sync-rows")
         await importRows(mine, msg.rows ?? [], msg.newest ?? 0, (msg.profile as string | null | undefined) ?? null);
       if (msg.type === "lateshow:sync-error") {

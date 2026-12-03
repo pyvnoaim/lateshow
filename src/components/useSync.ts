@@ -11,6 +11,8 @@ export type SyncState = {
   done?: number;
   total?: number;
   message?: string;
+  /** the site changed shape: the reader needs an update, syncing again won't help */
+  outdated?: string;
   queued?: string[];
   at: number;
 };
@@ -31,6 +33,8 @@ export function useSync() {
       if (e.source !== window || d?.type !== "lateshow:sync-state" || !d.state) return;
       // an old failure (yesterday's) isn't news on this page
       if (d.state.phase === "error" && Date.now() - d.state.at > 10 * 60_000) return;
+      // extensions up to 0.7.9 never ended a crashed import: 5 minutes without a step is over, like in the popup
+      if (["reading", "importing"].includes(d.state.phase) && Date.now() - d.state.at > 5 * 60_000) return;
       setState((prev) => {
         // a sync that just ended: show what came in
         if (prev && ["reading", "importing"].includes(prev.phase) && d.state!.phase === "done") router.refresh();
@@ -47,4 +51,14 @@ export function useSync() {
     busy,
     start: (site: string) => window.postMessage({ type: "lateshow:sync-start", site }, location.origin),
   };
+}
+
+const n = (x: number) => x.toLocaleString("en");
+
+/** A running sync's step, the same words in Settings and on the profile: "read 120 titles", "matching 40 of 312" */
+export function syncStep(s: SyncState) {
+  const read = s.read ?? 0;
+  return s.phase === "reading"
+    ? `read ${n(read)} ${read === 1 ? "title" : "titles"}`
+    : `matching ${n(s.done ?? 0)} of ${n(s.total ?? 0)}`;
 }
