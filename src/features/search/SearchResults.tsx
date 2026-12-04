@@ -3,7 +3,9 @@ import { PosterLink } from "@/components/PosterLink";
 import { PosterGrid } from "@/components/ui/PosterGrid";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { getRegion } from "@/lib/region";
-import { getBrowseTitles, getServiceChoices, getTrending, searchTitles } from "@/lib/tmdb";
+import { Container } from "@/components/ui/Container";
+import { TmdbImage } from "@/components/TmdbImage";
+import { getBrowseTitles, getServiceChoices, getTrending, img, searchTitles } from "@/lib/tmdb";
 import { getMyServiceIds } from "@/lib/settings/queries";
 import { ServicePicker } from "./ServicePicker";
 import { buttonStyles } from "@/components/ui/button";
@@ -48,79 +50,112 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<Se
   // a full page means TMDB likely has more: offer the next 24 (in the URL, so back and links keep it)
   const more = !s.q && cards.length === s.more * PER_STEP && s.more < MAX_MORE;
 
+  const title = s.q
+    ? `Results for \u201c${s.q}\u201d`
+    : service
+      ? [s.genre?.label, service.name].filter(Boolean).join(" on ")
+      : (s.genre?.label ?? "Browse");
+  // a service's page opens on its most popular title's backdrop, the heading on it
+  const top = service ? cards.find((c) => c.backdrop_path) : undefined;
+  const heading =
+    !s.q && services.length > 0 ? (
+      <ServicePicker
+        heading={title}
+        big={top !== undefined}
+        country={region.name}
+        value={service ? serviceSlug(service.name) : "any"}
+        options={[
+          { value: "any", label: "Any service", href: searchHref(s, { service: null }) },
+          ...services.map((c) => ({
+            value: serviceSlug(c.name),
+            label: c.name,
+            href: searchHref(s, { service: serviceSlug(c.name) }),
+            yours: c.ids.some((i) => mine.includes(i)),
+          })),
+        ]}
+      />
+    ) : (
+      <h1 className="text-page leading-display font-extrabold tracking-display text-balance max-sm:text-section">
+        {title}
+      </h1>
+    );
+  const lead = !s.q && (
+    <p className={`text-body text-pretty ${top ? "text-fg/75" : "text-muted"}`}>
+      {top
+        ? `Popular first, ${top.title ?? top.name} on top.`
+        : service
+          ? `Popular on ${service.name} in ${region.name}.`
+          : s.genre
+            ? `Popular on a subscription in ${region.name}.`
+            : "Trending this week. Pick a genre or a service, or type a title above."}
+    </p>
+  );
+
   return (
     <>
-      <div className="flex flex-col gap-4">
-        <h1 className="text-section font-bold">
-          {s.q ? (
-            <>Results for &ldquo;{s.q}&rdquo;</>
-          ) : service ? (
-            [s.genre?.label, service.name].filter(Boolean).join(" on ")
-          ) : s.genre ? (
-            s.genre.label
-          ) : (
-            "Browse"
-          )}
-        </h1>
-        {!s.q && (
-          <p className="text-body text-muted">
-            {service
-              ? `Popular on ${service.name} in ${region.name}.`
-              : s.genre
-                ? `Popular on a subscription in ${region.name}.`
-                : "Trending this week. Pick a genre or a service, or type a title above."}
-          </p>
-        )}
-        {!s.q && services.length > 0 && (
-          <ServicePicker
-            value={service ? serviceSlug(service.name) : "any"}
-            options={[
-              { value: "any", label: "Any service", href: searchHref(s, { service: null }) },
-              ...services.map((c) => ({
-                value: serviceSlug(c.name),
-                label: c.name,
-                href: searchHref(s, { service: serviceSlug(c.name) }),
-              })),
-            ]}
-          />
-        )}
-        <Filters s={s} />
-      </div>
-      {cards.length === 0 ? (
-        <p className="text-body text-muted">
-          {s.q ? (
-            <>
-              Nothing found for &ldquo;{s.q}&rdquo;{filtered && " with these filters"}.
-            </>
-          ) : (
-            "Nothing here right now."
-          )}
-          {filtered && (
-            <>
-              {" "}
-              <Link
-                href={searchHref(s, { type: "all", genre: null, service: null })}
-                className="text-fg hover:underline"
-              >
-                Clear filters
-              </Link>
-            </>
-          )}
-        </p>
+      {top ? (
+        <section className="relative flex min-h-112 flex-col justify-end max-sm:min-h-96">
+          <div aria-hidden className="absolute inset-0 overflow-hidden">
+            <TmdbImage
+              src={img(top.backdrop_path, "w1280")!}
+              lowSrc={img(top.backdrop_path, "w300")!}
+              alt=""
+              sizes="100vw"
+              preload
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/50 to-bg/40" />
+            <div className="absolute inset-0 bg-linear-to-r from-bg/80 to-bg/0 to-60% max-sm:hidden" />
+          </div>
+          <Container className="relative flex flex-col gap-3 pt-bar pb-8">
+            <p className="text-label font-semibold text-accent">Streaming in {region.name}</p>
+            {heading}
+            {lead}
+          </Container>
+        </section>
       ) : (
-        <PosterGrid>
-          {cards.map((c, i) => (
-            <PosterLink key={`${c.media_type}-${c.id}`} card={c} index={i % PER_STEP} morph={false} eager={i < 12} />
-          ))}
-        </PosterGrid>
+        <Container className="flex flex-col gap-4 pt-page-top">
+          {heading}
+          {lead}
+        </Container>
       )}
-      {more && (
-        <div className="flex justify-center">
-          <Link href={searchHref(s, { more: s.more + 1 })} scroll={false} className={buttonStyles("glass", "md")}>
-            Show more
-          </Link>
-        </div>
-      )}
+      <Container className="flex flex-col gap-8">
+        <Filters s={s} />
+        {cards.length === 0 ? (
+          <p className="text-body text-muted">
+            {s.q ? (
+              <>
+                Nothing found for &ldquo;{s.q}&rdquo;{filtered && " with these filters"}.
+              </>
+            ) : (
+              "Nothing here right now."
+            )}
+            {filtered && (
+              <>
+                {" "}
+                <Link
+                  href={searchHref(s, { type: "all", genre: null, service: null })}
+                  className="text-fg hover:underline"
+                >
+                  Clear filters
+                </Link>
+              </>
+            )}
+          </p>
+        ) : (
+          <PosterGrid>
+            {cards.map((c, i) => (
+              <PosterLink key={`${c.media_type}-${c.id}`} card={c} index={i % PER_STEP} morph={false} eager={i < 12} />
+            ))}
+          </PosterGrid>
+        )}
+        {more && (
+          <div className="flex justify-center">
+            <Link href={searchHref(s, { more: s.more + 1 })} scroll={false} className={buttonStyles("glass", "md")}>
+              Show more
+            </Link>
+          </div>
+        )}
+      </Container>
     </>
   );
 }

@@ -3,16 +3,33 @@
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { fieldInputStyles, fieldStyles } from "@/components/ui/field";
+import { fieldInputStyles } from "@/components/ui/field";
 
-type Option = { value: string; label: string; href: string };
+/** `yours`: one of your services, listed under Yours (the list comes yours first). */
+type Option = { value: string; label: string; href: string; yours?: boolean };
+
+const group = "flex h-9 items-end px-3.5 pb-1.5 text-caption font-semibold text-muted";
 
 /**
- * Browse · one service's library: every service in the country (a long list), so the menu opens with a search field
- * on top. Arrows move, Enter picks, Esc closes. Each pick is a link (the URL holds it). Radix Select can't take a
- * field (its typeahead eats the keys), hence this one combobox of its own.
+ * Browse · the page's heading is the service picker ("HBO Max ⌄"): every service in the country (a long list), so
+ * the menu opens with a search field on top, yours first. Arrows move, Enter picks, Esc closes. Each pick is a link
+ * (the URL holds it). Radix Select can't take a field (its typeahead eats the keys), hence this combobox of its own.
  */
-export function ServicePicker({ options, value }: { options: Option[]; value: string }) {
+export function ServicePicker({
+  options,
+  value,
+  heading,
+  country,
+  big = false,
+}: {
+  options: Option[];
+  value: string;
+  /** what the heading says, "Comedy on HBO Max" */
+  heading: string;
+  country: string;
+  /** on a backdrop: hero size */
+  big?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -24,7 +41,6 @@ export function ServicePicker({ options, value }: { options: Option[]; value: st
 
   const q = query.trim().toLowerCase();
   const shown = q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
-  const current = options.find((o) => o.value === value);
 
   useEffect(() => {
     if (!open) return;
@@ -67,21 +83,34 @@ export function ServicePicker({ options, value }: { options: Option[]; value: st
   };
 
   return (
-    <div ref={root} className="relative w-fit">
-      <button
-        ref={trigger}
-        type="button"
-        aria-label="Streaming service"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => (open ? close() : show())}
-        className={`${fieldStyles()} w-fit press pr-4 text-label outline-none`}
+    <div ref={root} className="relative w-fit max-w-full">
+      <h1
+        className={`font-extrabold text-balance ${big ? "text-hero leading-display tracking-display max-sm:text-page" : "text-page leading-display tracking-display max-sm:text-section"}`}
       >
-        <span className="text-fg">{current?.label}</span>
-        <ChevronDown size={16} strokeWidth={2} aria-hidden />
-      </button>
+        <button
+          ref={trigger}
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          data-tip="Pick a service"
+          onClick={() => (open ? close() : show())}
+          className="group inline-flex press items-center gap-4 rounded-thumb text-left outline-none focus-visible:ring-1 focus-visible:ring-fg/40 max-sm:gap-3"
+        >
+          {heading}
+          <span
+            className={`flex size-11 shrink-0 items-center justify-center rounded-full glass transition-colors max-sm:size-10 ${open ? "text-accent" : "text-fg"}`}
+          >
+            <ChevronDown
+              size={20}
+              strokeWidth={2.2}
+              aria-hidden
+              className={`transition-transform ${open ? "rotate-180" : ""}`}
+            />
+          </span>
+        </button>
+      </h1>
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-2 flex max-h-96 w-72 origin-top-left pop flex-col rounded-thumb p-1.5 glass-deep">
+        <div className="absolute top-full left-0 z-50 mt-3 flex max-h-112 w-80 max-w-full origin-top-left pop flex-col rounded-thumb p-1.5 glass-deep">
           <label className="flex h-11 shrink-0 items-center gap-2.5 px-3.5 text-muted">
             <Search size={16} strokeWidth={2} aria-hidden />
             <input
@@ -102,7 +131,17 @@ export function ServicePicker({ options, value }: { options: Option[]; value: st
             />
           </label>
           <ul ref={list} id={id} role="listbox" className="min-h-0 overflow-y-auto">
-            {shown.map((o, i) => (
+            {shown.map((o, i) => [
+              !q && options[i - 1]?.yours && !o.yours && (
+                <li key={`${o.value}-group`} role="presentation" className={group}>
+                  All in {country}
+                </li>
+              ),
+              !q && o.yours && !options[i - 1]?.yours && (
+                <li key={`${o.value}-group`} role="presentation" className={group}>
+                  Yours
+                </li>
+              ),
               <li
                 key={o.value}
                 id={`${id}-${i}`}
@@ -114,8 +153,8 @@ export function ServicePicker({ options, value }: { options: Option[]; value: st
               >
                 <span className="truncate">{o.label}</span>
                 {o.value === value && <Check size={16} strokeWidth={2} aria-hidden className="shrink-0 text-accent" />}
-              </li>
-            ))}
+              </li>,
+            ])}
             {shown.length === 0 && (
               <li className="flex h-11 items-center px-3.5 text-label text-muted">No service called that</li>
             )}
