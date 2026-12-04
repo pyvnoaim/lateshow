@@ -415,7 +415,17 @@ export function ShareCard({ r, handle, className = "" }: { r: LateReview; handle
       <div className="relative mt-auto flex flex-col gap-3.5 p-4">
         <div className="flex flex-col">
           <span className="text-caption font-semibold text-accent">Show of the year</span>
-          <span className="text-section leading-display font-extrabold tracking-display">{top.title}</span>
+          {top.logo ? (
+            <Image
+              src={img(top.logo.path, "w500")!}
+              alt={top.title}
+              width={Math.round(64 * top.logo.aspectRatio)}
+              height={64}
+              className="mt-1.5 h-auto max-h-16 w-auto max-w-4/5 object-contain object-left-bottom drop-shadow-lg"
+            />
+          ) : (
+            <span className="text-section leading-display font-extrabold tracking-display">{top.title}</span>
+          )}
         </div>
         <div className="grid grid-cols-3 gap-2">
           {[

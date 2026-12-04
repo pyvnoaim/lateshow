@@ -8,6 +8,29 @@ const H = 1920;
 const n = (x: number) => x.toLocaleString("en-US");
 
 /**
+ * Inter Tight for the picture (Satori needs the font bytes, the page's next/font gives it none): Google Fonts answers a
+ * request without a browser User-Agent with TTF. Kept for the server's life. No font if Google doesn't answer, the
+ * picture then falls back to Satori's own.
+ */
+let fonts: Promise<{ name: string; data: ArrayBuffer; weight: 400 | 600 | 700 | 800 }[]> | undefined;
+function interTight() {
+  fonts ??= Promise.all(
+    ([400, 600, 700, 800] as const).map(async (weight) => {
+      const css = await fetch(`https://fonts.googleapis.com/css2?family=Inter+Tight:wght@${weight}`).then((r) =>
+        r.text(),
+      );
+      const url = css.match(/src: url\((.+?)\)/)?.[1];
+      if (!url) throw new Error("no font url");
+      return { name: "Inter Tight", data: await fetch(url).then((r) => r.arrayBuffer()), weight };
+    }),
+  ).catch(() => {
+    fonts = undefined; // try again next time
+    return [];
+  });
+  return fonts;
+}
+
+/**
  * The share picture, 1080 × 1920 (a story): the same card as the last slide. Yours only, it reads your session.
  * Colors are --color-bg, --color-fg, --color-muted and --color-accent from globals.css.
  */
@@ -16,6 +39,12 @@ export async function lateReviewCard() {
   const r = session && (await getLateReview(session.user.id));
   if (!session || !r) return new Response("Not found", { status: 404 });
   const top = r.top[0];
+  // the show's own logo, at most 220 high and 80% wide
+  const logo = top.logo && {
+    path: top.logo.path,
+    w: Math.round(Math.min(864, 220 * top.logo.aspectRatio)),
+    h: Math.round(Math.min(864, 220 * top.logo.aspectRatio) / top.logo.aspectRatio),
+  };
   const handle = session.user.username ?? session.user.name;
   const stats: [string, string][] = [
     [n(Math.round(r.minutes / 60)), "hours"],
@@ -71,7 +100,24 @@ export async function lateReviewCard() {
       <div style={{ display: "flex", flexDirection: "column", gap: 56, marginTop: "auto", padding: "0 72px 72px" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span style={{ fontSize: 40, fontWeight: 600, color: "#b4c8ea" }}>Show of the year</span>
-          <span style={{ fontSize: 150, fontWeight: 800, letterSpacing: "-0.05em", lineHeight: 1 }}>{top.title}</span>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={img(logo.path, "w500")!}
+              alt={top.title}
+              width={logo.w}
+              height={logo.h}
+              style={{
+                width: logo.w,
+                height: logo.h,
+                marginTop: 20,
+                objectFit: "contain",
+                objectPosition: "left bottom",
+              }}
+            />
+          ) : (
+            <span style={{ fontSize: 150, fontWeight: 800, letterSpacing: "-0.05em", lineHeight: 1 }}>{top.title}</span>
+          )}
         </div>
         <div style={{ display: "flex", gap: 32 }}>
           {stats.map(([v, l]) => (
@@ -99,6 +145,6 @@ export async function lateReviewCard() {
         <span style={{ fontSize: 36, color: "#86868b" }}>lateshow.pyvno.xyz</span>
       </div>
     </div>,
-    { width: W, height: H },
+    { width: W, height: H, fonts: await interTight() },
   );
 }

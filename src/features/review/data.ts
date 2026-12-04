@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getYearPlays } from "@/lib/library/queries";
 import { getLanguage } from "@/lib/region";
-import { getTitle } from "@/lib/tmdb";
+import { getTitle, pickLogo } from "@/lib/tmdb";
 import { buildReview, reviewYear, type Review, type TopShow } from "./review";
 
 /** Fewer plays, or fewer nights with a known day, and there's no story to tell yet. */
@@ -10,7 +10,12 @@ const MIN_PLAYS = 30;
 const MIN_NIGHTS = 5;
 
 export type LateReview = Omit<Review, "top"> & {
-  top: (TopShow & { since: number | null; seasons: number | null; backdropPath: string | null })[];
+  top: (TopShow & {
+    since: number | null;
+    seasons: number | null;
+    backdropPath: string | null;
+    logo: ReturnType<typeof pickLogo>;
+  })[];
 };
 
 /**
@@ -33,6 +38,7 @@ export const getLateReview = cache(async (userId: string): Promise<LateReview | 
       since: Number(titles[i]?.first_air_date?.slice(0, 4)) || null,
       seasons: titles[i]?.number_of_seasons ?? null,
       backdropPath: titles[i]?.backdrop_path ?? null,
+      logo: titles[i] ? pickLogo(titles[i], lang) : null,
     })),
   };
 });
