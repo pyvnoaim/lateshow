@@ -414,7 +414,7 @@ export function ShareCard({ r, handle, className = "" }: { r: LateReview; handle
       </div>
       <div className="relative mt-auto flex flex-col gap-3.5 p-4">
         <div className="flex flex-col">
-          <span className="text-caption font-semibold text-accent">Show of the year</span>
+          <span className="text-caption font-semibold text-accent">My show of the year</span>
           {top.logo ? (
             <Image
               src={img(top.logo.path, "w500")!}

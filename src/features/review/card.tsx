@@ -99,7 +99,7 @@ export async function lateReviewCard() {
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 56, marginTop: "auto", padding: "0 72px 72px" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 40, fontWeight: 600, color: "#b4c8ea" }}>Show of the year</span>
+          <span style={{ fontSize: 40, fontWeight: 600, color: "#b4c8ea" }}>My show of the year</span>
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
