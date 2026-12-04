@@ -10,7 +10,7 @@ const MIN_PLAYS = 30;
 const MIN_NIGHTS = 5;
 
 export type LateReview = Omit<Review, "top"> & {
-  top: (TopShow & { since: number | null; seasons: number | null })[];
+  top: (TopShow & { since: number | null; seasons: number | null; backdropPath: string | null })[];
 };
 
 /**
@@ -32,6 +32,7 @@ export const getLateReview = cache(async (userId: string): Promise<LateReview | 
       ...t,
       since: Number(titles[i]?.first_air_date?.slice(0, 4)) || null,
       seasons: titles[i]?.number_of_seasons ?? null,
+      backdropPath: titles[i]?.backdrop_path ?? null,
     })),
   };
 });

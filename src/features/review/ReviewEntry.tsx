@@ -14,34 +14,34 @@ export async function ReviewEntry() {
   if (!session) return null;
   const r = await getLateReview(session.user.id);
   if (!r) return null;
-  const posters = r.top.flatMap((t) => (t.posterPath ? [t.posterPath] : [])).slice(0, 3);
+  const show = r.top[0];
   return (
-    <section className="relative flex min-h-80 items-center overflow-hidden rounded-banner bg-surface px-6 py-10 ring-1 ring-hairline review-glow sm:px-14">
-      <div className="relative z-10 flex max-w-form flex-col gap-4">
+    <section className="relative flex min-h-96 items-end overflow-hidden rounded-banner px-6 pt-48 pb-10 sm:min-h-112 sm:items-center sm:px-14 sm:py-10">
+      {/* the show of the year fills the card and fades into the night behind the words (on phones above them) */}
+      {show.backdropPath && (
+        <div aria-hidden className="absolute inset-0 max-sm:bottom-auto max-sm:h-3/5">
+          <TmdbImage
+            src={img(show.backdropPath, "w1280")!}
+            lowSrc={img(show.backdropPath, "w300")!}
+            alt=""
+            sizes="(max-width: 1280px) 100vw, 1280px"
+          />
+          <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/40 to-bg/0 sm:bg-linear-to-r sm:from-bg sm:via-bg/70" />
+        </div>
+      )}
+      <div className="relative z-10 flex max-w-form rise flex-col gap-4">
         <p className="text-label font-semibold text-accent">Your year is ready</p>
         <h2 className="text-section leading-display font-extrabold tracking-display text-balance sm:text-page">
           Late Review {r.year}
         </h2>
         <p className="text-body leading-normal text-pretty text-fg/80">
-          {n(Math.round(r.minutes / 60))} hours, {r.top[0].title} on top
+          {n(Math.round(r.minutes / 60))} hours, {show.title} on top
           {r.binge ? ` and a day with ${r.binge.episodes} episodes` : ""}.
         </p>
         <Link href="/late-review" className={buttonStyles("primary", "md", "mt-2 w-fit")}>
           <Play size={14} fill="currentColor" aria-hidden />
           Play your year
         </Link>
-      </div>
-      <div aria-hidden className="absolute top-1/2 right-14 hidden h-60 w-96 -translate-y-1/2 lg:block">
-        {posters.map((p, i) => (
-          <div
-            key={p}
-            className={`absolute top-0 aspect-poster w-40 overflow-hidden rounded-poster shadow-2xl ${
-              ["left-1/2 z-10 -translate-x-1/2", "left-0 -rotate-6 opacity-70", "right-0 rotate-6 opacity-70"][i]
-            }`}
-          >
-            <TmdbImage src={img(p, "w342")!} lowSrc={img(p, "w92")!} alt="" sizes="160px" />
-          </div>
-        ))}
       </div>
     </section>
   );
