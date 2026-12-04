@@ -32,13 +32,13 @@ export async function lateReviewCard() {
           src={img(top.posterPath, "w780")!}
           alt=""
           width={W}
-          height={1220}
+          height={H}
           style={{
             position: "absolute",
             top: 0,
             left: 0,
             width: W,
-            height: 1220,
+            height: H,
             objectFit: "cover",
             objectPosition: "top",
           }}
@@ -50,10 +50,10 @@ export async function lateReviewCard() {
           top: 0,
           left: 0,
           width: W,
-          height: 1240, // Satori knows no inset
+          height: H, // Satori knows no inset
           display: "flex",
           background:
-            "linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.85) 80%, #000000 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.85) 72%, #000000 85%)",
         }}
       />
       <div

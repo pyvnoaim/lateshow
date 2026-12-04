@@ -393,7 +393,7 @@ export function ShareCard({ r, handle, className = "" }: { r: LateReview; handle
     <div
       className={`relative flex aspect-9/16 flex-col overflow-hidden rounded-banner bg-bg shadow-2xl ring-1 ring-hairline ${className}`}
     >
-      <div aria-hidden className="absolute inset-x-0 top-0 h-3/5 overflow-hidden">
+      <div aria-hidden className="absolute inset-0 overflow-hidden">
         {top.posterPath && (
           <TmdbImage
             src={img(top.posterPath, "w500")!}
@@ -403,7 +403,7 @@ export function ShareCard({ r, handle, className = "" }: { r: LateReview; handle
             eager
           />
         )}
-        <div className="absolute inset-0 bg-linear-to-b from-bg/70 via-transparent via-25% to-bg" />
+        <div className="absolute inset-0 bg-linear-to-b from-bg/70 via-transparent via-50% to-bg to-85%" />
       </div>
       <div className="relative flex items-center justify-between p-4">
         <span className="flex items-center gap-2 text-caption font-bold">

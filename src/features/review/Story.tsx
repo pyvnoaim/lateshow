@@ -30,7 +30,7 @@ export function Story({ year, slides }: { year: number; slides: { key: string; n
       else if (e.key === "Escape") router.push("/");
       else if (e.key === " ") {
         e.preventDefault();
-        setPaused((p) => !p);
+        if (!e.repeat) setPaused((p) => !p); // a held key repeats and would flip it back and forth
       } else return;
     };
     window.addEventListener("keydown", onKey);
@@ -142,16 +142,12 @@ export function Story({ year, slides }: { year: number; slides: { key: string; n
         </div>
       </main>
 
-      {/* bottom right stays free: the layout puts Privacy and Impressum there */}
-      <footer className="relative z-10 hidden px-12 pb-6 lg:block">
-        <span className="text-caption text-muted">← → to move · Space pauses · Esc closes</span>
-      </footer>
       <button
         type="button"
         aria-label="Back"
         data-tip="Back"
         data-tip-key="←"
-        disabled={index === 0}
+        hidden={index === 0}
         onClick={() => go(index - 1)}
         className={buttonStyles("glass", "icon", "absolute top-1/2 left-6 z-10 -translate-y-1/2 max-lg:hidden")}
       >
@@ -162,7 +158,7 @@ export function Story({ year, slides }: { year: number; slides: { key: string; n
         aria-label="Next"
         data-tip="Next"
         data-tip-key="→"
-        disabled={index === last}
+        hidden={index === last}
         onClick={() => go(index + 1)}
         className={buttonStyles("glass", "icon", "absolute top-1/2 right-6 z-10 -translate-y-1/2 max-lg:hidden")}
       >
