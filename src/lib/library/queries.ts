@@ -86,6 +86,20 @@ export async function getWatchedBetween(userId: string, since: Date, until: Date
     .orderBy(desc(plays.watchedAt));
 }
 
+/** Every viewing from a day before `year` to a day after it (the page cuts by watch day), for Late Review. */
+export async function getYearPlays(userId: string, year: number) {
+  return db
+    .select()
+    .from(plays)
+    .where(
+      and(
+        eq(plays.userId, userId),
+        gte(plays.watchedAt, new Date(Date.UTC(year, 0, 0))),
+        lt(plays.watchedAt, new Date(Date.UTC(year + 1, 0, 2))),
+      ),
+    );
+}
+
 /** The years (UTC) this user watched something in, newest first, so the heatmap offers only those. */
 export async function getWatchYears(userId: string) {
   // ponytail: reads every row of the user through the (user_id, watched_at) index. Fine for a big import, cache if not

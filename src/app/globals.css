@@ -47,6 +47,9 @@
 
   /* type */
   --text-hero: 104px;
+  --text-giant: 220px; /* Late Review: the one number or headline of a slide, desktop */
+  --text-giant-sm: 144px; /* the same on a phone, and desktop titles */
+  --text-review: 72px; /* Late Review: a slide's title on a phone */
   --text-page: 56px;
   --text-section: 32px;
   --text-choice: 44px; /* a choice written into the copy (Rooms: Tonight we pick a Movie / Series) */
@@ -317,6 +320,15 @@
   );
   opacity: var(--o, 0.25);
   transition: opacity var(--duration-import-fill) ease-out;
+}
+/* Late Review: the logo's light rising behind a slide, from the bottom edge */
+@utility review-glow {
+  background: radial-gradient(
+    ellipse 90% 45% at 50% 110%,
+    var(--color-sun),
+    var(--color-sun-deep) 50%,
+    transparent 80%
+  );
 }
 /* one month: dim, lit (icy to white) or now (white, glowing) */
 @utility import-bar {

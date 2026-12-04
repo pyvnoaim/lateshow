@@ -27,6 +27,7 @@ export const plays = qb
     ...cols,
     watchedAt: watched.watchedAt,
     via: watched.via,
+    importId: watched.importId,
     rewatch: sql<boolean>`0`.mapWith(Boolean).as("rewatch"),
   })
   .from(watched)
@@ -37,6 +38,7 @@ export const plays = qb
         ...cols,
         watchedAt: rewatch.watchedAt,
         via: rewatch.via,
+        importId: rewatch.importId,
         rewatch: sql<boolean>`1`.mapWith(Boolean).as("rewatch"),
       })
       .from(rewatch)

@@ -9,6 +9,7 @@ import { HiddenGems } from "@/features/discover/HiddenGems";
 import { FriendsWeek } from "@/features/discover/FriendsWeek";
 import { OutThisWeek } from "@/features/discover/OutThisWeek";
 import { RoomInvites } from "@/features/rooms/RoomInvites";
+import { ReviewEntry } from "@/features/review/ReviewEntry";
 import { HomeHero } from "@/features/discover/HomeHero";
 import { NewEpisodes } from "@/features/discover/NewEpisodes";
 import { NewOnStreaming } from "@/features/discover/NewOnStreaming";
@@ -29,6 +30,9 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
         <HomeHero />
       </Suspense>
       <Container as="main" className="flex flex-col gap-section pt-section">
+        <Row>
+          <ReviewEntry />
+        </Row>
         <Row>
           <RoomInvites />
         </Row>
