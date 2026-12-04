@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "@/lib/tmdb";
-import { filterCards, GENRES, MAX_MORE, readSearch, searchHref } from "./filters";
+import { filterCards, GENRES, MAX_MORE, readSearch, searchHref, serviceSlug } from "./filters";
 
 const card = (id: number, media_type: "movie" | "tv", genre_ids: number[]): Card => ({
   id,
@@ -14,12 +14,29 @@ const horror = GENRES.find((g) => g.slug === "horror")!;
 describe("readSearch / searchHref", () => {
   it("reads the URL and writes it back", () => {
     const s = readSearch({ q: " dune ", type: "series", genre: "sci-fi" });
-    expect(s).toEqual({ q: "dune", type: "tv", genre: scifi, more: 1 });
+    expect(s).toEqual({ q: "dune", type: "tv", genre: scifi, service: null, more: 1 });
     expect(searchHref(s, {})).toBe("/search?q=dune&type=series&genre=sci-fi");
     expect(searchHref(s, { type: "all", genre: null })).toBe("/search?q=dune");
   });
   it("ignores unknown values", () => {
-    expect(readSearch({ type: "x", genre: "nope" })).toEqual({ q: "", type: "all", genre: null, more: 1 });
+    expect(readSearch({ type: "x", genre: "nope" })).toEqual({
+      q: "",
+      type: "all",
+      genre: null,
+      service: null,
+      more: 1,
+    });
+  });
+});
+
+describe("service", () => {
+  it("slugs a name and keeps it in the URL", () => {
+    expect(serviceSlug("HBO Max")).toBe("hbo-max");
+    expect(serviceSlug("Disney+")).toBe("disney");
+    const s = readSearch({ genre: "drama", service: "HBO-Max" });
+    expect(s.service).toBe("hbo-max");
+    expect(searchHref(s, {})).toBe("/search?genre=drama&service=hbo-max");
+    expect(searchHref(s, { service: null })).toBe("/search?genre=drama");
   });
 });
 

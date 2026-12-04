@@ -436,27 +436,33 @@ export async function getNewOnStreaming(country: string, lang: string = DEFAULT_
 }
 
 /**
- * Popular titles in a genre that stream on a subscription in the country. Feeds browsing on /search.
- * Ids per type because TMDB's movie and series genres differ, null skips that type. `all` alternates movie and series.
+ * Popular titles that stream on a subscription in the country, in a genre and/or on some services. Feeds browsing
+ * on /search. Genre ids per type because TMDB's movie and series genres differ, null skips that type (no genre = any).
+ * `all` alternates movie and series.
  */
-export async function getGenreTitles(
+export async function getBrowseTitles(
   kind: Kind,
-  ids: { movie: number | null; tv: number | null },
+  genre: { movie: number | null; tv: number | null } | null,
   country: string,
-  lang: string = DEFAULT_LANGUAGE,
+  services: number[] = [],
   page = 1,
+  lang: string = DEFAULT_LANGUAGE,
 ) {
   "use cache";
   cacheLife("hours");
-  const params = (id: number) => ({
-    with_genres: String(id),
+  const params = (id: number | null) => ({
+    ...(id !== null && { with_genres: String(id) }),
+    ...providerFilter(services),
     sort_by: "popularity.desc",
-    "vote_count.gte": "100",
+    // a service's whole library, not only its hits: smaller services have few titles with 100 votes
+    "vote_count.gte": services.length ? "10" : "100",
     page: String(page),
   });
+  const movie = genre ? genre.movie : null;
+  const tv = genre ? genre.tv : null;
   const [movies, shows] = await Promise.all([
-    kind === "tv" || ids.movie === null ? [] : discover("movie", params(ids.movie), country, lang),
-    kind === "movie" || ids.tv === null ? [] : discover("tv", params(ids.tv), country, lang),
+    kind === "tv" || (genre && movie === null) ? [] : discover("movie", params(movie), country, lang),
+    kind === "movie" || (genre && tv === null) ? [] : discover("tv", params(tv), country, lang),
   ]);
   return (kind === "all" ? alternate(movies, shows) : [...movies, ...shows]).filter((c) => c.poster_path);
 }

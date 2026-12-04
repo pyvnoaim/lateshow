@@ -31,16 +31,28 @@ export type SearchParams = {
   q?: string | string[];
   type?: string | string[];
   genre?: string | string[];
+  service?: string | string[];
   more?: string | string[];
 };
 
-/** The search page's state from its URL: ?q=dune&type=movie&genre=sci-fi. Unknown values fall back to "any". */
+/** A service in a URL: "HBO Max" is hbo-max, "Disney+" disney. Pure. */
+export const serviceSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/**
+ * The search page's state from its URL: ?q=dune&type=movie&genre=sci-fi&service=hbo-max. Unknown values fall back to
+ * "any" (the service is checked against the country's services where they're loaded).
+ */
 export function readSearch(s: SearchParams) {
   const type = one(s.type);
   return {
     q: (one(s.q) ?? "").trim().slice(0, 100),
     type: (type === "movie" ? "movie" : type === "series" ? "tv" : "all") as TypeFilter,
     genre: GENRES.find((g) => g.slug === one(s.genre)) ?? null,
+    service: serviceSlug(one(s.service) ?? "").slice(0, 60) || null,
     // how many "Show more" steps (24 titles each) browsing shows, capped so a URL can't ask TMDB for 50 pages
     more: Math.min(Math.max(Number.parseInt(one(s.more) ?? "1", 10) || 1, 1), MAX_MORE),
   };
@@ -52,12 +64,16 @@ export const MAX_MORE = 8;
 export type SearchState = ReturnType<typeof readSearch>;
 
 /** A search link with some filters changed. `null` removes one. */
-export function searchHref(state: SearchState, patch: { type?: TypeFilter; genre?: Genre | null; more?: number }) {
+export function searchHref(
+  state: SearchState,
+  patch: { type?: TypeFilter; genre?: Genre | null; service?: string | null; more?: number },
+) {
   const next = { ...state, ...patch };
   const params = new URLSearchParams();
   if (next.q) params.set("q", next.q);
   if (next.type !== "all") params.set("type", next.type === "tv" ? "series" : "movie");
   if (next.genre) params.set("genre", next.genre.slug);
+  if (next.service) params.set("service", next.service);
   // a new filter starts back at 24, only "Show more" carries the count on
   if (patch.more && patch.more > 1) params.set("more", String(patch.more));
   const query = params.toString();
