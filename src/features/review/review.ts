@@ -131,22 +131,28 @@ export function buildReview(all: Play[], year: number): Review {
     };
   }
 
-  // the most episodes of one show on one day
+  // the most episodes of one show in one season on one day, each episode once
   let binge: Review["binge"] = null;
   for (const [date, ps] of days) {
-    const perShow = new Map<number, typeof ps>();
-    for (const p of ps) if (p.mediaType === "tv") perShow.set(p.tmdbId, [...(perShow.get(p.tmdbId) ?? []), p]);
-    for (const eps of perShow.values()) {
-      if (binge && eps.length <= binge.episodes) continue;
-      const order = [...eps].sort((a, b) => a.season - b.season || a.episode - b.episode);
+    const runs = new Map<string, Map<number, (typeof ps)[number]>>();
+    for (const p of ps) {
+      if (p.mediaType !== "tv") continue;
+      const key = `${p.tmdbId}-${p.season}`;
+      const eps = runs.get(key) ?? new Map();
+      eps.set(p.episode, p);
+      runs.set(key, eps);
+    }
+    for (const run of runs.values()) {
+      if (binge && run.size <= binge.episodes) continue;
+      const eps = [...run.values()].sort((a, b) => a.episode - b.episode);
       binge = {
         date,
         tmdbId: eps[0].tmdbId,
         title: eps[0].title,
         posterPath: eps[0].posterPath,
-        season: order[0].season,
-        from: order[0].episode,
-        to: order.at(-1)!.episode,
+        season: eps[0].season,
+        from: eps[0].episode,
+        to: eps.at(-1)!.episode,
         episodes: eps.length,
         minutes: eps.reduce((s, p) => s + p.minutes, 0),
       };
@@ -206,13 +212,15 @@ export const MONTHS = [
 export const dayName = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}`;
 
 /**
- * The show of the year in one line: "All eight seasons in 67 days.", "Seasons 1 and 2 in 9 days.", "Season 3 in one
- * day." `total` is how many seasons the show has (TMDB), null when unknown.
+ * The show of the year in one line: "All eight seasons in 67 days.", "Two seasons in 9 days.", "Season 3 in one day."
+ * `total` is how many seasons the show has (TMDB, specials not counted), null when unknown. Specials (season 0) aren't
+ * a season here either.
  */
 export function seasonLine(show: NonNullable<Review["show"]>, total: number | null) {
-  const n = show.seasons.length;
+  const seasons = show.seasons.filter((s) => s.season > 0);
+  const n = seasons.length;
   const span = show.days === 1 ? "one day" : `${show.days} days`;
-  if (n === 1) return `Season ${show.seasons[0].season} in ${span}.`;
+  if (n <= 1) return seasons[0] ? `Season ${seasons[0].season} in ${span}.` : `Specials in ${span}.`;
   if (total === n) return `All ${words(n)} seasons in ${span}.`;
   return `${cap(words(n))} seasons in ${span}.`;
 }

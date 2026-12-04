@@ -84,10 +84,12 @@ function Time({ r }: { r: LateReview }) {
         <h1 className="text-giant-sm leading-display font-extrabold tracking-display nums lg:text-giant">{n(h)}</h1>
         <span className="text-section font-bold tracking-tight lg:text-choice">hours</span>
       </div>
-      <p className={`${line} mt-4`}>
-        That&apos;s {n(Math.floor(h / 24))} whole days,
-        <br className="lg:hidden" /> around the clock.
-      </p>
+      {h >= 24 && (
+        <p className={`${line} mt-4`}>
+          That&apos;s {n(Math.floor(h / 24))} whole {h >= 48 ? "days" : "day"},
+          <br className="lg:hidden" /> around the clock.
+        </p>
+      )}
       <p className={`${foot} nums`}>
         {n(r.episodes)} episodes · {n(r.films)} films · {n(r.shows)} shows
       </p>
@@ -305,9 +307,11 @@ function Binge({ r }: { r: LateReview }) {
           </div>
           <div className="flex justify-between text-caption text-muted nums">
             <span>Episode {b.from}</span>
-            <span>
-              {h} h {b.minutes % 60} min
-            </span>
+            {b.minutes > 0 && (
+              <span>
+                {h} h {b.minutes % 60} min
+              </span>
+            )}
             <span>Episode {b.to}</span>
           </div>
         </figure>
@@ -336,7 +340,7 @@ function Late({ r }: { r: LateReview }) {
             <>
               {first.title} came out in {first.since}.
               <br />
-              You got there this year.
+              You got there in {r.year}.
             </>
           }
         >

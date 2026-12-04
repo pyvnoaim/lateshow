@@ -66,6 +66,22 @@ describe("buildReview", () => {
     expect(r.nights).toBe(1);
   });
 
+  it("keeps a binge inside one season and counts a rewatched episode once", () => {
+    const at = (h: number) => `2026-04-24T${h}:00:00`;
+    const r = buildReview(
+      [
+        play({ at: at(18), season: 1, episode: 9 }),
+        play({ at: at(19), season: 1, episode: 10 }),
+        play({ at: at(20), season: 2, episode: 1 }),
+        play({ at: at(21), season: 2, episode: 2 }),
+        play({ at: at(22), season: 2, episode: 3 }),
+        play({ at: at(23), season: 2, episode: 3 }),
+      ],
+      2026,
+    );
+    expect(r.binge).toMatchObject({ season: 2, from: 1, to: 3, episodes: 3 });
+  });
+
   it("leaves a season marked by hand in one click out of the days, but keeps its hours", () => {
     const click = "2026-11-11T09:49:16";
     const marked = [1, 2, 3, 4].map((e) =>
@@ -109,6 +125,15 @@ describe("copy", () => {
     expect(seasonLine(s, 8)).toBe("Three seasons in 56 days.");
     expect(slowSeason(s)?.line).toBe("Season 3 took 37 of them.");
     expect(seasonLine(show([[3, "2026-04-24", "2026-04-24"]], 1), 8)).toBe("Season 3 in one day.");
+    const withSpecials = show(
+      [
+        [0, "2026-07-01", "2026-07-01"],
+        [1, "2026-07-02", "2026-07-05"],
+        [2, "2026-07-06", "2026-07-09"],
+      ],
+      9,
+    );
+    expect(seasonLine(withSpecials, 2)).toBe("All two seasons in 9 days.");
   });
   it("tells the peak month and a dark one, never a month still to come", () => {
     const m = [75, 114, 21, 161, 174, 117, 101, 140, 138, 120, 57, 3];

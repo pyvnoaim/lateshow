@@ -37,23 +37,36 @@ export function Story({ year, slides }: { year: number; slides: { key: string; n
     return () => window.removeEventListener("keydown", onKey);
   }, [last, router]);
 
+  // drawn ahead once the share slide is up: iOS only opens the share sheet while the tap is fresh
+  const card = useRef<Promise<Blob> | null>(null);
+  useEffect(() => {
+    if (index !== last || card.current) return;
+    card.current = fetch("/late-review/card").then((r) => {
+      if (!r.ok) throw new Error(`card ${r.status}`);
+      return r.blob();
+    });
+    card.current.catch(() => (card.current = null)); // a failed draw tries again on the next tap
+  }, [index, last]);
+
   async function share() {
-    if (sharing) return;
+    if (sharing || !card.current) return;
     setSharing(true);
     try {
-      const blob = await fetch("/late-review/card").then((r) => r.blob());
+      const blob = await card.current;
       const file = new File([blob], `late-review-${year}.png`, { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
+      try {
+        if (!navigator.canShare?.({ files: [file] })) throw new Error("no share");
         await navigator.share({ files: [file], title: `Late Review ${year}` });
-      } else {
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return; // closed the share sheet
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = file.name;
         a.click();
-        URL.revokeObjectURL(a.href);
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
       }
     } catch {
-      // closed the share sheet: nothing to do
+      card.current = null; // the card couldn't be drawn: nothing to share, the next tap asks again
     } finally {
       setSharing(false);
     }
