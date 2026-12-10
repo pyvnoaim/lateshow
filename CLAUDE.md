@@ -8,6 +8,7 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
 ## Run
 
 - `pnpm dev --port 3000`, `pnpm check` (oxfmt + typecheck + oxlint + vitest, `pnpm format` fixes formatting) must pass before every commit.
+  Reformat-only commits go in `.git-blame-ignore-revs` (`git config blame.ignoreRevsFile .git-blame-ignore-revs` once).
 - `.env.local`: `TMDB_TOKEN` (Read Access Token), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. See `.env.example`.
 - DB: `data/lateshow.db` (gitignored). `pnpm db:generate` writes a migration, the server applies pending ones on start
   (`src/instrumentation.ts`, skipped during build). Auth schema via `npx @better-auth/cli generate`.
