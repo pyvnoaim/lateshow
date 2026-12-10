@@ -7,7 +7,7 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
 
 ## Run
 
-- `pnpm dev --port 3000`, `pnpm check` (prettier + typecheck + oxlint + vitest) must pass before every commit.
+- `pnpm dev --port 3000`, `pnpm check` (oxfmt + typecheck + oxlint + vitest, `pnpm format` fixes formatting) must pass before every commit.
 - `.env.local`: `TMDB_TOKEN` (Read Access Token), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. See `.env.example`.
 - DB: `data/lateshow.db` (gitignored). `pnpm db:generate` writes a migration, the server applies pending ones on start
   (`src/instrumentation.ts`, skipped during build). Auth schema via `npx @better-auth/cli generate`.
@@ -129,7 +129,7 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
 ## Stack
 
 Next.js 16 App Router (Cache Components, Turbopack), React 19, TS strict, Tailwind v4 (tokens only), Radix, lucide-react,
-SQLite + Drizzle, Better Auth (email code + passkeys), zod, Vitest, Prettier, Playwright screenshots.
+SQLite + Drizzle, Better Auth (email code + passkeys), zod, Vitest, oxlint, oxfmt (sorts Tailwind classes), Playwright screenshots.
 Hosting: Docker on the VPS behind Nginx Proxy Manager + Cloudflare, SSE for rooms.
 
 ## Data
