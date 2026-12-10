@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition, type MouseEvent } from "react";
 
 export type Segment = { key: string; label: string; active: boolean } & (
-  { href: string; onSelect?: never } | { onSelect: () => void; href?: never }
+  | { href: string; onSelect?: never }
+  | { onSelect: () => void; href?: never }
 );
 
 // Plain text like the top bar links: active is white, the rest grey. Tall rows keep a 44px tap target.

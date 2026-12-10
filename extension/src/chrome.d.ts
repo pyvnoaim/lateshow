@@ -54,7 +54,8 @@ declare namespace chrome {
     function getManifest(): { version: string };
     /** Chrome (Firefox has none): asks the store now instead of within hours */
     const requestUpdateCheck:
-      (() => Promise<{ status: "update_available" | "no_update" | "throttled"; version?: string }>) | undefined;
+      | (() => Promise<{ status: "update_available" | "no_update" | "throttled"; version?: string }>)
+      | undefined;
     const onUpdateAvailable: { addListener(fn: () => void): void };
     function reload(): void;
   }

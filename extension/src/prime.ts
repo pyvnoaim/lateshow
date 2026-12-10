@@ -258,7 +258,8 @@ const catalogs = new Map<string, Catalog>();
 let current = ""; // the title the player shows (its catalog is asked for the player only)
 window.addEventListener("message", (e) => {
   const d = e.data as
-    ({ type?: string; kind?: string; titleId?: string } & Catalog & { durationMs?: number; nextUpMs?: number }) | null;
+    | ({ type?: string; kind?: string; titleId?: string } & Catalog & { durationMs?: number; nextUpMs?: number })
+    | null;
   if (e.source !== window || d?.type !== "lateshow:pv" || !d.titleId) return;
   if (d.kind === "title") lengths.set(d.titleId, { durationMs: d.durationMs, nextUpMs: d.nextUpMs });
   if (d.kind === "catalog") {

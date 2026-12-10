@@ -315,7 +315,8 @@ watch({
 // once. Not found: the title's own play, Netflix picks.
 async function openFromRoom() {
   const o = (await chrome.storage.local.get("plusOneOpen")).plusOneOpen as
-    { id: string; season?: number; episode?: number; at: number } | undefined;
+    | { id: string; season?: number; episode?: number; at: number }
+    | undefined;
   if (!o || Date.now() - o.at > 60_000) return;
   await chrome.storage.local.remove("plusOneOpen");
   let target = o.id;
