@@ -74,7 +74,7 @@ export function SignInForm({
     // Ready to type on computers. Not on phones: the keyboard would cover the page before you've seen it.
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) emailInput.current?.focus();
     autofill();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+    // oxlint-disable-next-line react/exhaustive-deps -- once, on arrival
   }, []);
 
   useEffect(() => {

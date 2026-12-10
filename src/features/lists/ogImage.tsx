@@ -29,7 +29,7 @@ export async function listOgImage(id: string) {
           }}
         >
           {posters.map((src) => (
-            // eslint-disable-next-line @next/next/no-img-element
+            // oxlint-disable-next-line nextjs/no-img-element
             <img key={src} src={src} width={170} height={255} style={{ objectFit: "cover" }} alt="" />
           ))}
         </div>

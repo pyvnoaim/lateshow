@@ -18,7 +18,7 @@ export async function titleOgImage(type: string, id: string) {
   return new ImageResponse(
     <div style={{ display: "flex", width: "100%", height: "100%", background: "#000000", padding: 60, gap: 60 }}>
       {poster && (
-        // eslint-disable-next-line @next/next/no-img-element
+        // oxlint-disable-next-line nextjs/no-img-element
         <img src={poster} width={340} height={510} style={{ borderRadius: 16, objectFit: "cover" }} alt="" />
       )}
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flex: 1, gap: 20 }}>

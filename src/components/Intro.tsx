@@ -8,7 +8,7 @@ export function Intro() {
     <div aria-hidden className="intro pointer-events-none fixed inset-0 z-50 bg-bg">
       <span className="intro-light absolute size-40 rounded-full bg-accent/25 blur-3xl" />
       {/* a plain img: no next/image wrapper, it has to paint before anything hydrates */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* oxlint-disable-next-line nextjs/no-img-element */}
       <img src="/icon.svg" alt="" width={72} height={72} className="intro-mark relative" />
     </div>
   );

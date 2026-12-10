@@ -7,7 +7,7 @@ Read `node_modules/next/dist/docs/` before using Next APIs (see AGENTS.md).
 
 ## Run
 
-- `pnpm dev --port 3000`, `pnpm check` (prettier + typecheck + eslint + vitest) must pass before every commit.
+- `pnpm dev --port 3000`, `pnpm check` (prettier + typecheck + oxlint + vitest) must pass before every commit.
 - `.env.local`: `TMDB_TOKEN` (Read Access Token), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. See `.env.example`.
 - DB: `data/lateshow.db` (gitignored). `pnpm db:generate` writes a migration, the server applies pending ones on start
   (`src/instrumentation.ts`, skipped during build). Auth schema via `npx @better-auth/cli generate`.
@@ -151,8 +151,9 @@ src/components/  shared UI, ui/ = kit (Container, Section, PosterGrid, Segmented
 src/lib/         tmdb, justwatch, env, region, auth, db/, library/ (watched + watchlist: queries, actions, progress)
 ```
 
-Lint-enforced: no default exports outside route files, no `../` imports, `app/` can't import `lib/tmdb|justwatch|db`,
-features can't import each other, `components/` and `lib/` can't import features, no arbitrary Tailwind `[values]`.
+Lint-enforced (`.oxlintrc.json`): no default exports outside route files, no `../` imports, `app/` can't import
+`lib/tmdb|justwatch|db`, `components/` and `lib/` can't import features. `src/conventions.test.ts` (what oxlint can't
+express): features can't import each other, no arbitrary Tailwind `[values]` in className, no relative `location.assign`.
 Also: data access is `server-only`, only `lib/env.ts` reads `process.env` (plus `lib/build.ts`, the build id inlined at build), writes are zod-validated server actions,
 pure logic extracted with a `*.test.ts` beside it, no barrel files, move code to `components/` only when a 2nd feature needs it.
 

@@ -56,7 +56,7 @@ export async function lateReviewCard() {
       style={{ display: "flex", flexDirection: "column", width: W, height: H, background: "#000000", color: "#f5f5f7" }}
     >
       {top.posterPath && (
-        // eslint-disable-next-line @next/next/no-img-element
+        // oxlint-disable-next-line nextjs/no-img-element
         <img
           src={img(top.posterPath, "w780")!}
           alt=""
@@ -101,7 +101,7 @@ export async function lateReviewCard() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span style={{ fontSize: 40, fontWeight: 600, color: "#b4c8ea" }}>My show of the year</span>
           {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
+            // oxlint-disable-next-line nextjs/no-img-element
             <img
               src={img(logo.path, "w500")!}
               alt={top.title}
@@ -130,7 +130,7 @@ export async function lateReviewCard() {
         <div style={{ display: "flex", gap: 20 }}>
           {r.top.map((t) =>
             t.posterPath ? (
-              // eslint-disable-next-line @next/next/no-img-element
+              // oxlint-disable-next-line nextjs/no-img-element
               <img
                 key={t.tmdbId}
                 src={img(t.posterPath, "w342")!}

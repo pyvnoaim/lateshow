@@ -68,7 +68,7 @@ export function ExtensionKeys({
 
   const logo = (
     // the icon's glass screen with its light, as on the extension's popup
-    // eslint-disable-next-line @next/next/no-img-element -- an svg needs no optimizing
+    // oxlint-disable-next-line nextjs/no-img-element -- an svg needs no optimizing
     <img src="/icon.svg" alt="" width={48} height={48} />
   );
 

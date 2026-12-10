@@ -53,6 +53,7 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** A month of days in glass, one tap saves. Nothing after today (the server checks again), Esc closes. */
 function DayPicker({ onPick, onClose }: { onPick: (day: string) => void; onClose: () => void }) {
+  // oxlint-disable-next-line react/purity -- today as of opening, the picker is open for seconds
   const now = new Date();
   const today = isoDay(now);
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
