@@ -18,7 +18,7 @@ export function AvatarPicker({
   const [, startTransition] = useTransition();
 
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="flex flex-wrap gap-3 sm:gap-4">
       {TONES.map((t) => {
         const v = t === "icy" ? "" : `c:${t}`;
         const on = shown === v;

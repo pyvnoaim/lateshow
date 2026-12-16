@@ -37,7 +37,17 @@ export async function PosterWall() {
                 key={i}
                 className="relative aspect-poster overflow-hidden rounded-poster bg-raised outline-1 -outline-offset-1 outline-hairline"
               >
-                {src && <Image src={src} alt="" fill sizes="200px" className="object-cover" />}
+                {/* the first posters are on screen at once (Next flagged one as the largest paint) */}
+                {src && (
+                  <Image
+                    src={src}
+                    alt=""
+                    fill
+                    sizes="200px"
+                    loading={i < 3 ? "eager" : undefined}
+                    className="object-cover"
+                  />
+                )}
               </div>
             ))}
           </div>

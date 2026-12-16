@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
     ];
   },
   partialPrefetching: true,
+  // no upgrade reminders: next dev wrote them into AGENTS.md on every start (upgrades are a decision, not a prompt)
+  experimental: { agentUpgrade: false },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" }],
   },

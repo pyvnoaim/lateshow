@@ -44,7 +44,7 @@ export function RatingsGrid({ seasons, watched }: { seasons: SeasonData[]; watch
                         ]
                           .filter(Boolean)
                           .join(" · ")}
-                        className={`relative flex aspect-square items-center justify-center rounded-sm glass-cell ${e.rating > 0 ? UNSEEN[tone] : "bg-raised"}`}
+                        className={`relative flex aspect-square items-center justify-center rounded-xs glass-cell sm:rounded-sm ${e.rating > 0 ? UNSEEN[tone] : "bg-raised"}`}
                       >
                         {isSeen && (
                           <span aria-hidden className={`size-1.5 rounded-full ${tone >= 3 ? "bg-bg" : "bg-accent"}`} />
