@@ -21,6 +21,7 @@ export function RatingsGrid({ seasons, watched }: { seasons: SeasonData[]; watch
   return (
     <Section title="Ratings">
       <div className="flex flex-col gap-4">
+        {/* squares shrink to 8px so a 24 episode season fits a phone, longer ones (anime) scroll */}
         <ScrollBox className="max-h-list">
           <div className="flex flex-col gap-1">
             {seasons.map((s) => (
@@ -28,7 +29,7 @@ export function RatingsGrid({ seasons, watched }: { seasons: SeasonData[]; watch
                 <span className="w-6 shrink-0 text-caption text-muted nums">S{s.number}</span>
                 <div
                   className="grid flex-1 gap-1"
-                  style={{ gridTemplateColumns: `repeat(${columns}, minmax(14px, 1fr))` }}
+                  style={{ gridTemplateColumns: `repeat(${columns}, minmax(8px, 1fr))` }}
                 >
                   {s.episodes.map((e) => {
                     const tone = e.rating > 0 ? step(e.rating) : 0;

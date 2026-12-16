@@ -23,8 +23,9 @@ export function YearHeatmap({ days, peek }: { days: Day[]; peek: (date: string) 
     <div className="flex flex-col gap-3">
       <DayPeek peek={peek}>
         {/* p-1 (pulled back with -m-1): room for the open day's ring (aria-expanded), the scroll box clips everything outside it */}
-        <div className="-m-1 overflow-x-auto p-1 pb-2">
-          <div className="grid min-w-3xl auto-cols-fr grid-flow-col grid-rows-7 gap-1">
+        {/* rtl on the scroller only: a phone, too narrow for the year, opens on its latest weeks (no JS) */}
+        <div dir="rtl" className="-m-1 overflow-x-auto p-1 pb-2">
+          <div dir="ltr" className="grid min-w-3xl auto-cols-fr grid-flow-col grid-rows-7 gap-1">
             {days.map((d) =>
               d.pad ? (
                 <div key={d.date} aria-hidden />

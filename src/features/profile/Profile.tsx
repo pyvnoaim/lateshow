@@ -217,8 +217,8 @@ export async function Profile({
             </div>
           </div>
           {self ? (
-            <>
-              {/* quiet links first, the one button at the edge */}
+            // quiet links first, the one button at the edge. On a phone they get their own line under the name
+            <div className="flex items-center gap-5 max-sm:w-full max-sm:flex-row-reverse max-sm:justify-between">
               <div className="flex gap-6">
                 <SyncButton sources={[...lastImports.keys()]} />
                 <Link href="/settings" className={buttonStyles("text", "text")}>
@@ -227,7 +227,7 @@ export async function Profile({
                 <SignOutButton />
               </div>
               <InviteButton getLink={getInviteLink} />
-            </>
+            </div>
           ) : (
             <FriendMenu friendId={owner.id} name={name} remove={removeFriend} />
           )}

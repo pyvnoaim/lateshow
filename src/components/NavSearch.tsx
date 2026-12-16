@@ -147,7 +147,7 @@ export function NavSearch() {
         id="nav-search"
         type="search"
         autoComplete="off"
-        placeholder="Find a movie, series or person"
+        placeholder="Search"
         value={value}
         tabIndex={expanded ? 0 : -1}
         autoFocus={onSearchPage && query === ""}
