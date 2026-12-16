@@ -19,7 +19,7 @@ export async function ReviewEntry() {
     <section className="relative flex min-h-96 items-end overflow-hidden rounded-banner px-6 pt-48 pb-10 sm:min-h-112 sm:items-center sm:px-14 sm:py-10">
       {/* the show of the year fills the card and fades into the night behind the words (on phones above them) */}
       {show.backdropPath && (
-        <div aria-hidden className="absolute inset-0 max-sm:bottom-auto max-sm:h-3/5">
+        <div aria-hidden className="absolute inset-0 overflow-hidden max-sm:bottom-auto max-sm:h-3/5">
           <TmdbImage
             src={img(show.backdropPath, "w1280")!}
             lowSrc={img(show.backdropPath, "w300")!}
