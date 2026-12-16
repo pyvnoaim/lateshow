@@ -137,7 +137,8 @@ export function Story({ year, slides }: { year: number; slides: { key: string; n
         onClick={onClick}
         aria-live="polite"
       >
-        <div key={slides[index].key} className="absolute inset-0 rise">
+        {/* a slide taller than a short phone scrolls instead of running under the legal links */}
+        <div key={slides[index].key} className="absolute inset-0 rise overflow-y-auto">
           {slides[index].node}
         </div>
       </main>

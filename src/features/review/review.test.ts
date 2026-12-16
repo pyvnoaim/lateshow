@@ -144,4 +144,7 @@ describe("copy", () => {
       low: "March almost went dark with 21.",
     });
   });
+  it("a month with nothing went dark, not almost", () => {
+    expect(monthStory([2, 0, 8, 1], 3).low).toBe("February went dark.");
+  });
 });

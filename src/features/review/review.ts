@@ -245,6 +245,11 @@ export function monthStory(months: number[], upTo: number) {
     peak: peak.i,
     title: `${MONTHS[peak.i]} was your peak`,
     line: `${peak.n} plays in one month.`,
-    low: low.i !== peak.i && low.n * 3 < peak.n ? `${MONTHS[low.i]} almost went dark with ${low.n}.` : null,
+    low:
+      low.i !== peak.i && low.n * 3 < peak.n
+        ? low.n === 0
+          ? `${MONTHS[low.i]} went dark.`
+          : `${MONTHS[low.i]} almost went dark with ${low.n}.`
+        : null,
   };
 }

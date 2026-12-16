@@ -157,7 +157,7 @@ function Top({ r }: { r: LateReview }) {
   const most = r.top[0].episodes;
   const together = r.top.reduce((a, t) => a + t.episodes, 0);
   return (
-    <div className="flex h-full flex-col gap-7 px-6 pt-4 pb-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-36 lg:pb-0">
+    <div className="flex min-h-full flex-col gap-6 px-6 pt-4 pb-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-36 lg:pb-0">
       <div className="flex flex-col gap-3 lg:col-span-5">
         <p className={label}>The regulars</p>
         <h1 className="text-section leading-display font-extrabold tracking-display text-balance lg:text-review">
@@ -168,13 +168,13 @@ function Top({ r }: { r: LateReview }) {
           {together * 2 > r.episodes && " More than half of everything you watched."}
         </p>
       </div>
-      <ol className="flex flex-col gap-4 lg:col-span-7">
+      <ol className="flex flex-col gap-3 lg:col-span-7 lg:gap-4">
         {r.top.map((t, i) => (
           <li key={t.tmdbId} className="flex items-center gap-4">
             <span className={`w-6 text-logo font-extrabold nums ${i === 0 ? "text-accent" : "text-muted"}`}>
               {i + 1}
             </span>
-            <div className="relative aspect-poster w-14 shrink-0 overflow-hidden rounded-thumb bg-surface lg:w-16">
+            <div className="relative aspect-poster w-10 shrink-0 overflow-hidden rounded-thumb bg-surface lg:w-16">
               {t.posterPath && (
                 <TmdbImage
                   src={img(t.posterPath, "w185")!}
@@ -332,7 +332,7 @@ function Late({ r }: { r: LateReview }) {
   const from = Math.floor(Math.min(...lanes.map((t) => t.since!)) / 5) * 5;
   const at = (y: number) => `${((y - from) / (r.year - from)) * 100}%`;
   return (
-    <div className="flex h-full flex-col justify-between gap-8 px-6 pt-4 pb-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-16 lg:px-36 lg:pb-0">
+    <div className="flex min-h-full flex-col justify-between gap-6 px-6 pt-4 pb-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-16 lg:px-36 lg:pb-0">
       <div className="lg:col-span-5">
         <Heading
           kicker="Late to the party"
@@ -348,7 +348,7 @@ function Late({ r }: { r: LateReview }) {
         </Heading>
       </div>
       <figure
-        className="flex flex-col gap-5 lg:col-span-7 lg:gap-7"
+        className="flex flex-col gap-3 lg:col-span-7 lg:gap-7"
         aria-label={lanes.map((t) => `${t.title} ${t.since}`).join(", ")}
       >
         {lanes.map((t) => (
@@ -427,7 +427,7 @@ export function ShareCard({ r, handle, className = "" }: { r: LateReview; handle
             <span className="text-section leading-display font-extrabold tracking-display">{top.title}</span>
           )}
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="flex justify-between gap-3">
           {[
             [n(hours(r.minutes)), "hours"],
             [n(r.episodes), "episodes"],
@@ -435,7 +435,7 @@ export function ShareCard({ r, handle, className = "" }: { r: LateReview; handle
           ].map(([v, l]) => (
             <div key={l} className="flex flex-col">
               <span className="text-logo font-extrabold tracking-tight nums">{v}</span>
-              <span className="text-badge text-muted">{l}</span>
+              <span className="text-badge whitespace-nowrap text-muted">{l}</span>
             </div>
           ))}
         </div>
