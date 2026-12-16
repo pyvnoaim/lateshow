@@ -3,6 +3,7 @@
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { markNavPending } from "@/components/NavPending";
 import { fieldInputStyles } from "@/components/ui/field";
 
 /** `yours`: one of your services, listed under Yours (the list comes yours first). */
@@ -69,7 +70,10 @@ export function ServicePicker({
   };
   const pick = (o: Option) => {
     close();
-    if (o.value !== value) router.push(o.href, { scroll: false });
+    if (o.value !== value) {
+      markNavPending();
+      router.push(o.href, { scroll: false });
+    }
   };
 
   const onKey = (e: React.KeyboardEvent) => {

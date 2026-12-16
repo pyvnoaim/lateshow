@@ -98,6 +98,8 @@
   --delay-skeleton: 150ms; /* skeletons only show if loading takes longer than this */
   --duration-page-out: 140ms; /* page switch: the old page leaves fast */
   --duration-page-in: 420ms; /* the new one rises in after it */
+  --duration-nav-wait: 150ms; /* a navigation this fast never dims the page */
+  --opacity-nav-pending: 0.45; /* the page while the next one loads */
   --duration-intro: 1100ms; /* first load: the light rises in the logo */
   --duration-intro-out: 380ms; /* then the black lifts off the page (also the fade into a reload) */
   --duration-settle: 800ms; /* hero text coming in */
@@ -870,6 +872,17 @@
   ::view-transition-group(*) {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Waiting on a navigation (NavPending.tsx): the page dims after a moment, back at once when the new one is there */
+@layer base {
+  .nav-dim {
+    transition: opacity var(--duration-hover) ease-out;
+  }
+  [data-nav-pending] .nav-dim {
+    opacity: var(--opacity-nav-pending);
+    transition-delay: var(--duration-nav-wait);
   }
 }
 
