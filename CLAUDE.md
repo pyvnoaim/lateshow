@@ -187,6 +187,7 @@ pure logic extracted with a `*.test.ts` beside it, no barrel files, move code to
 - Rejected, don't bring back: white pill switchers, a dock nav at the bottom, a full-width frosted bar fixed on scroll, poster glow, cinema motifs,
   serif accents, play button on posters, moving hover arrows.
 - Every poster caption is the same everywhere (`PosterCaption`): Type · Year · Genre + small service icon.
+- Waiting on a navigation dims the page (`NavPending`, 2026-12-16: after 150 ms, cleared when the URL changes, files and /u/me skipped since their URL never does).
 - Every page: press feel, shaped skeletons (no spinners for loading; rooms' small braille Spinner means waiting on people, not loading), reserved image space + blur-up, optimistic toggles, tabular nums,
   visible focus ring, empty states with one action, Esc closes overlays, `/` opens search.
 - Screenshot desktop and phone after every UI change before calling it done.

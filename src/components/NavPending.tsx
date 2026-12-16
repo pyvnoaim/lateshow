@@ -7,6 +7,9 @@ import { useEffect } from "react";
 // fast one shows nothing). Set by a tap on an in-app link, or by markNavPending() before a router.push, cleared when
 // the URL changes. ponytail: a push that never changes the URL clears after MAX_MS.
 const MAX_MS = 10_000;
+// taps that never change the URL, so they'd sit dimmed until MAX_MS: a file (the .xpi install, Firefox only shows a
+// prompt) and /u/me, which redirects to your profile and so lands on the same URL when you're already there
+export const QUIET = /\.\w+$|^\/u\/me$/;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const clear = () => {
@@ -32,7 +35,8 @@ export function NavPending() {
       const a = (e.target as Element).closest("a, button");
       if (!(a instanceof HTMLAnchorElement) || a.target === "_blank" || a.hasAttribute("download")) return;
       const to = new URL(a.href, location.href);
-      if (to.origin !== location.origin || to.pathname + to.search === location.pathname + location.search) return;
+      if (to.origin !== location.origin || QUIET.test(to.pathname)) return;
+      if (to.pathname + to.search === location.pathname + location.search) return;
       markNavPending();
     };
     document.addEventListener("click", onClick);
